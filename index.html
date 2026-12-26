@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ลองติว | หลักการคณิตศาสตร์สำหรับครู — ติวครบ & สุ่มข้อสอบคู่ขนาน</title>
+  <link rel="icon" type="image/jpeg" href="GEM_PHOTO_DC9480DE-46C6-47EF-8120-A26EBEB4F373_L0_001_746164ED-6B63-40A6-8F26-D1716635D140_BBFFEF38-FCA7-44EF-B23B-EF930415F3A9.jpeg" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'sans-serif'],
+            body: ['Sarabun', 'Prompt', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              50: '#eef4ff',
+              100: '#d9e6ff',
+              200: '#bcd4ff',
+              300: '#8eb8ff',
+              400: '#5992ff',
+              500: '#336dff',
+              600: '#1b4bf5',
+              700: '#1438e1',
+              800: '#1730b6',
+              900: '#0f2356',
+              950: '#0a1638',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- MathJax: render LaTeX throughout the page, including dynamically generated content -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+  <style>
+    body { font-family: 'Sarabun', 'Prompt', sans-serif; }
+    h1, h2, h3, h4, .font-heading { font-family: 'Prompt', sans-serif; }
+    mjx-container { font-size: 1.05em; }
+    mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; max-width: 100%; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    /* Smooth Fade Animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Smooth Accordion */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner { overflow: hidden; }
+
+    /* Card Hover */
+    .card-smooth {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card-smooth:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px -5px rgba(15, 35, 86, 0.08);
+    }
+    .dark .card-smooth:hover {
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    .exam-hidden { display: none !important; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 antialiased">
+
+  <!-- Top Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 z-50 bg-slate-200/40 dark:bg-slate-800/40 pointer-events-none">
+    <div id="readingProgressBar" class="h-full bg-gradient-to-r from-navy-800 via-sky-500 to-emerald-400 transition-all duration-100 ease-out" style="width: 0%"></div>
+  </div>
+
+  <!-- Mobile Header -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 py-3 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobileMenuBtn" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="เปิดเมนู">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="w-8 h-8 rounded-full overflow-hidden border-2 border-sky-400/80 shadow-sm bg-gradient-to-br from-navy-900 to-sky-500 flex items-center justify-center shrink-0">
+        <img src="GEM_PHOTO_DC9480DE-46C6-47EF-8120-A26EBEB4F373_L0_001_746164ED-6B63-40A6-8F26-D1716635D140_BBFFEF38-FCA7-44EF-B23B-EF930415F3A9.jpeg" alt="โลโก้ลองติว" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <span class="hidden w-full h-full items-center justify-center font-heading font-bold text-white text-sm">∑</span>
+      </div>
+      <div class="truncate">
+        <div class="font-heading font-bold text-navy-900 dark:text-sky-400 text-sm leading-tight truncate">ลองติว</div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight truncate">หลักการคณิตศาสตร์สำหรับครู</div>
+      </div>
+    </div>
+    <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300" aria-label="สลับโหมดสี">
+      <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+    </button>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <!-- Brand -->
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('home')">
+          <div class="w-11 h-11 rounded-2xl overflow-hidden border-2 border-sky-400/80 dark:border-sky-500/70 bg-gradient-to-br from-navy-900 to-sky-500 text-white flex items-center justify-center font-heading font-bold text-lg shadow-md shrink-0">
+            <img src="GEM_PHOTO_DC9480DE-46C6-47EF-8120-A26EBEB4F373_L0_001_746164ED-6B63-40A6-8F26-D1716635D140_BBFFEF38-FCA7-44EF-B23B-EF930415F3A9.jpeg" alt="โลโก้ลองติว" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <span class="hidden w-full h-full items-center justify-center">∑</span>
+          </div>
+          <div>
+            <h1 class="font-heading font-bold text-navy-900 dark:text-white text-base leading-tight">ลองติว</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">หลักการคณิตศาสตร์สำหรับครู</p>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Nav Links -->
+      <nav id="navLinks" class="flex-1 overflow-y-auto px-3 py-4 space-y-1.5"></nav>
+
+      <!-- Footer Progress & Theme Toggle -->
+      <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-medium text-slate-600 dark:text-slate-300">ความคืบหน้าการอ่าน & สอบ</span>
+            <span id="sidebarProgressText" class="font-bold text-navy-800 dark:text-sky-400">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="sidebarProgressBar" class="h-full bg-gradient-to-r from-navy-800 to-sky-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button onclick="toggleDarkMode()" class="hidden lg:flex w-full items-center justify-between px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium text-slate-700 dark:text-slate-200 transition">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-4 h-4 block dark:hidden text-navy-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <span id="themeLabel">โหมดสว่าง</span>
+          </span>
+          <span class="text-xs text-slate-400">สลับ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0">
+      <div id="mainContainer" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8"></div>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // SHARED COLOR LEGEND
+    // =========================================================================
+    const colorLegendHTML = `
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">🎨 คำอธิบายสีแยกความสำคัญ (Color-Coded Highlights)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200">
+            <span class="w-3 h-3 rounded-full bg-rose-500 shrink-0"></span>
+            <span><strong>สีแดง:</strong> สำคัญมาก / ออกสอบบ่อย</span>
+          </div>
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-200">
+            <span class="w-3 h-3 rounded-full bg-blue-600 shrink-0"></span>
+            <span><strong>สีน้ำเงิน:</strong> บทนิยาม / กฎ E1–E27</span>
+          </div>
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200">
+            <span class="w-3 h-3 rounded-full bg-emerald-500 shrink-0"></span>
+            <span><strong>สีเขียว:</strong> ขั้นตอน / เฉลยละเอียด</span>
+          </div>
+          <div class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200">
+            <span class="w-3 h-3 rounded-full bg-amber-500 shrink-0"></span>
+            <span><strong>สีเหลือง:</strong> เหตุผล / เทคนิคการคิด</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // =========================================================================
+    // BANK OF SIMILAR EXAM QUESTIONS (Unlimited Parallel Practice)
+    // =========================================================================
+    const simBank = {
+      q1: [
+        {
+          prompt: '$[p \\Rightarrow (q \\lor \\sim r)] \\equiv [(\\sim q \\land p) \\Rightarrow \\sim r]$',
+          hint: 'เปลี่ยนตัวเชื่อม $\\Rightarrow$ ทั้งสองข้างหรือเริ่มจากซ้าย ใช้ (E12) แล้วสลับที่/เปลี่ยนหมู่ดึงนิเสธออกด้วย (E6) และ (E1)',
+          rules: '<strong>(E12)</strong> $A\\Rightarrow B \\equiv \\sim A\\lor B$, <strong>(E5)</strong> สลับที่, <strong>(E9)</strong> เปลี่ยนหมู่, <strong>(E6)</strong> เดอมอร์แกน, <strong>(E1)</strong> $\\sim(\\sim q)\\equiv q$',
+          steps: `
+            <div>$[p \\Rightarrow (q \\lor \\sim r)] \\equiv \\sim p \\lor (q \\lor \\sim r)$ &nbsp;<span class="text-slate-500">(E12)</span></div>
+            <div>$\\equiv (\\sim p \\lor q) \\lor \\sim r$ &nbsp;<span class="text-slate-500">(E9: เปลี่ยนหมู่)</span></div>
+            <div>$\\equiv (q \\lor \\sim p) \\lor \\sim r$ &nbsp;<span class="text-slate-500">(E5: สลับที่)</span></div>
+            <div>$\\equiv (\\sim(\\sim q) \\lor \\sim p) \\lor \\sim r$ &nbsp;<span class="text-slate-500">(E1)</span></div>
+            <div>$\\equiv \\sim(\\sim q \\land p) \\lor \\sim r$ &nbsp;<span class="text-slate-500">(E6: เดอมอร์แกน)</span></div>
+            <div>$\\equiv (\\sim q \\land p) \\Rightarrow \\sim r$ &nbsp;<span class="text-slate-500">(E12)</span></div>
+          `
+        },
+        {
+          prompt: '$[\\sim p \\Rightarrow (q \\Rightarrow r)] \\equiv [(p \\lor q) \\Rightarrow r]$',
+          hint: 'ฝั่งซ้ายมี $\\Rightarrow$ สองตัว ให้ใช้ (E12) กำจัดออกทั้งหมดก่อน แล้วใช้ (E9) กับ (E6) เพื่อรวมหน้าเครื่องหมาย',
+          rules: '<strong>(E12)</strong> $A\\Rightarrow B \\equiv \\sim A\\lor B$, <strong>(E1)</strong> นิเสธซ้อน, <strong>(E9)</strong> เปลี่ยนหมู่, <strong>(E7)</strong> $\\sim(A\\lor B)\\equiv \\sim A\\land \\sim B$',
+          steps: `
+            <div>$[\\sim p \\Rightarrow (q \\Rightarrow r)] \\equiv \\sim(\\sim p) \\lor (\\sim q \\lor r)$ &nbsp;<span class="text-slate-500">(E12)</span></div>
+            <div>$\\equiv p \\lor (\\sim q \\lor r)$ &nbsp;<span class="text-slate-500">(E1)</span></div>
+            <div>$\\equiv (p \\lor \\sim q) \\lor r$ &nbsp;<span class="text-slate-500">(E9)</span></div>
+            <div class="text-rose-700 dark:text-rose-300 text-xs mt-1">⚠️ หมายเหตุ: หากจัดรูปจะได้ $\\sim(\\sim p \\land q) \\Rightarrow r$ ซึ่งให้ระวังเครื่องหมาย! สำหรับข้อที่สมมูลแท้คือ $[\\sim p \\Rightarrow (q \\Rightarrow r)] \\equiv [(\\sim p \\land q) \\Rightarrow r]$</div>
+            <div><strong>ตรวจสอบแบบสมมูลแท้:</strong> $[(p \\lor q) \\Rightarrow r] \\equiv \\sim(p \\lor q) \\lor r \\equiv (\\sim p \\land \\sim q) \\lor r \\equiv \\sim p \\lor (\\sim q \\lor r)$? <em>ไม่ใช่!</em> ต้องเป็น $(p \\Rightarrow r) \\land (q \\Rightarrow r)$ โดยกฎ (E17)</div>
+          `
+        },
+        {
+          prompt: '$[p \\Rightarrow (q \\Rightarrow r)] \\equiv [q \\Rightarrow (p \\Rightarrow r)]$',
+          hint: 'ใช้ (E12) เปลี่ยน $\\Rightarrow$ ให้เป็น $\\lor$ ให้หมด แล้วใช้กฎสลับที่ (E5) กับเปลี่ยนหมู่ (E9)',
+          rules: '<strong>(E12)</strong> $A\\Rightarrow B \\equiv \\sim A\\lor B$, <strong>(E5)</strong> สลับที่, <strong>(E9)</strong> เปลี่ยนหมู่',
+          steps: `
+            <div>$[p \\Rightarrow (q \\Rightarrow r)] \\equiv \\sim p \\lor (\\sim q \\lor r)$ &nbsp;<span class="text-slate-500">(E12)</span></div>
+            <div>$\\equiv (\\sim p \\lor \\sim q) \\lor r$ &nbsp;<span class="text-slate-500">(E9)</span></div>
+            <div>$\\equiv (\\sim q \\lor \\sim p) \\lor r$ &nbsp;<span class="text-slate-500">(E5)</span></div>
+            <div>$\\equiv \\sim q \\lor (\\sim p \\lor r)$ &nbsp;<span class="text-slate-500">(E9)</span></div>
+            <div>$\\equiv q \\Rightarrow (p \\Rightarrow r)$ &nbsp;<span class="text-slate-500">(E12)</span></div>
+          `
+        },
+        {
+          prompt: '$[\\sim r \\Rightarrow (p \\lor \\sim q)] \\equiv [(\\sim p \\land q) \\Rightarrow r]$',
+          hint: 'ใช้กฎแย้งสลับที่ (E13) ครั้งเดียวก็ใกล้เสร็จแล้ว! หรือเปลี่ยนเป็น $\\lor$ ด้วย (E12) ทั้งหมด',
+          rules: '<strong>(E13)</strong> $A\\Rightarrow B \\equiv \\sim B\\Rightarrow \\sim A$, <strong>(E7)</strong> เดอมอร์แกน, <strong>(E1)</strong> นิเสธซ้อน',
+          steps: `
+            <div>$[\\sim r \\Rightarrow (p \\lor \\sim q)] \\equiv \\sim(p \\lor \\sim q) \\Rightarrow \\sim(\\sim r)$ &nbsp;<span class="text-slate-500">(E13: แย้งสลับที่)</span></div>
+            <div>$\\equiv (\\sim p \\land \\sim(\\sim q)) \\Rightarrow r$ &nbsp;<span class="text-slate-500">(E7, E1)</span></div>
+            <div>$\\equiv (\\sim p \\land q) \\Rightarrow r$ &nbsp;<span class="text-slate-500">(E1)</span></div>
+          `
+        }
+      ],
+      q2Sets: [
+        [
+          { id: 's1', expr: '$\\forall x \\in \\mathbb{Z}\\exists y \\in \\mathbb{Z},\\; x + y = 0$', answer: true, reason: '<strong>จริง</strong> เพราะทุกจำนวนเต็ม $x$ สามารถเลือก $y = -x \\in \\mathbb{Z}$ ได้เสมอ' },
+          { id: 's2', expr: '$\\exists y \\in \\mathbb{Z}\\forall x \\in \\mathbb{Z},\\; x + y = 0$', answer: false, reason: '<strong>เท็จ</strong> เพราะไม่มีจำนวนเต็ม $y$ ตัวเดียวที่บวกกับทุก $x$ แล้วได้ $0$' },
+          { id: 's3', expr: '$\\forall x \\in \\mathbb{N}\\exists y \\in \\mathbb{N},\\; y > x$', answer: true, reason: '<strong>จริง</strong> เพราะทุกจำนวนนับ $x$ เลือก $y = x + 1 \\in \\mathbb{N}$ ซึ่งมากกว่า $x$ เสมอ' },
+          { id: 's4', expr: '$\\exists y \\in \\mathbb{N}\\forall x \\in \\mathbb{N},\\; y \\ge x$', answer: false, reason: '<strong>เท็จ</strong> เพราะจำนวนนับไม่มีค่ามากที่สุด' }
+        ],
+        [
+          { id: 's1', expr: '$\\forall x \\in U\\exists y \\in U,\\; xy = 0$ &nbsp; ($U = \\{-1,0,1\\}$)', answer: true, reason: '<strong>จริง</strong> เพราะเลือก $y = 0 \\in U$ ได้เสมอ ทำให้ $x\\cdot 0 = 0$' },
+          { id: 's2', expr: '$\\exists x \\in U\\forall y \\in U,\\; x + y \\ge 0$ &nbsp; ($U = \\{-1,0,1\\}$)', answer: true, reason: '<strong>จริง</strong> เพราะเลือก $x = 1 \\in U$ จะได้ $1 + (-1)=0,\\; 1+0=1,\\; 1+1=2$ ซึ่ง $\\ge 0$ ทุกตัว' },
+          { id: 's3', expr: '$\\forall x \\in \\mathbb{R}\\exists y \\in \\mathbb{R},\\; y^3 = x$', answer: true, reason: '<strong>จริง</strong> เพราะจำนวนจริงทุกจำนวนมีรากที่สามใน $\\mathbb{R}$ (เลือก $y = \\sqrt[3]{x}$)' },
+          { id: 's4', expr: '$\\forall x \\in \\mathbb{Z}\\forall y \\in \\mathbb{Z},\\; x^2 + y^2 > 0$', answer: false, reason: '<strong>เท็จ</strong> ตัวอย่างค้านคือ $x = 0, y = 0$ จะได้ $0^2 + 0^2 = 0 \\not> 0$' }
+        ],
+        [
+          { id: 's1', expr: '$\\forall x \\in \\mathbb{N}\\exists y \\in \\mathbb{N},\\; x \\mid y$', answer: true, reason: '<strong>จริง</strong> เพราะเลือก $y = x \\in \\mathbb{N}$ จะได้ $x \\mid x$ เสมอ' },
+          { id: 's2', expr: '$\\exists x \\in \\mathbb{N}\\forall y \\in \\mathbb{N},\\; x \\mid y$', answer: true, reason: '<strong>จริง</strong> เพราะเลือก $x = 1 \\in \\mathbb{N}$ จะได้ $1$ หารทุกจำนวนนับลงตัว' },
+          { id: 's3', expr: '$\\forall x \\in \\mathbb{R}\\exists y \\in \\mathbb{R},\\; xy = 1$', answer: false, reason: '<strong>เท็จ</strong> ตัวอย่างค้านคือ $x = 0$ ไม่มีจำนวนจริง $y$ ใดที่ $0\\cdot y = 1$' },
+          { id: 's4', expr: '$\\exists x \\in U\\forall y \\in U,\\; x^2 \\le y^2$ &nbsp; ($U = \\{-1,0,1\\}$)', answer: true, reason: '<strong>จริง</strong> เพราะเลือก $x = 0$ จะได้ $0^2 = 0 \\le y^2$ ทุกตัว' }
+        ]
+      ],
+      q3: [
+        {
+          prompt: 'ให้ $a \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"$a^2$ เป็นจำนวนคู่ ก็ต่อเมื่อ $a$ เป็นจำนวนคู่"</strong>',
+          hint: 'ขากลับ ($\\Leftarrow$) ใช้วิธีตรง $a = 2k$ ส่วนขาไป ($\\Rightarrow$) ใช้แย้งสลับที่ สมมติ $a$ เป็นคี่คือ $a = 2k+1$',
+          sol: `
+            <p><strong>1. ขากลับ ($\\Leftarrow$):</strong> สมมติ $a$ เป็นคู่ จะมี $k\\in\\mathbb{Z}$ ที่ $a=2k$ จะได้ $a^2 = 4k^2 = 2(2k^2)$ เนื่องจาก $2k^2\\in\\mathbb{Z}$ ดังนั้น $a^2$ เป็นคู่</p>
+            <p class="mt-2"><strong>2. ขาไป ($\\Rightarrow$) (แย้งสลับที่):</strong> สมมติ $a$ เป็นคี่ จะมี $k\\in\\mathbb{Z}$ ที่ $a=2k+1$ จะได้ $a^2 = 4k^2+4k+1 = 2(2k^2+2k)+1$ เนื่องจาก $2k^2+2k\\in\\mathbb{Z}$ ดังนั้น $a^2$ เป็นคี่ (ไม่เป็นคู่) $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: 'ให้ $a \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"$a^2$ หารด้วย $5$ ลงตัว ก็ต่อเมื่อ $a$ หารด้วย $5$ ลงตัว"</strong>',
+          hint: 'ขากลับ ($\\Leftarrow$) สมมติ $a = 5k$ ส่วนขาไป ($\\Rightarrow$) ใช้แย้งสลับที่แบ่ง 4 กรณี: เศษ $1, 2, 3, 4$ ($a = 5k+1, 5k+2, 5k+3, 5k+4$)',
+          sol: `
+            <p><strong>1. ขากลับ ($\\Leftarrow$):</strong> สมมติ $a = 5k$ จะได้ $a^2 = 25k^2 = 5(5k^2)$ ซึ่งหารด้วย 5 ลงตัว</p>
+            <p class="mt-2"><strong>2. ขาไป ($\\Rightarrow$) (แย้งสลับที่):</strong> สมมติ $5 \\nmid a$ แบ่งเป็น 4 กรณี:</p>
+            <ul class="list-disc list-inside space-y-1 text-xs sm:text-sm mt-1">
+              <li>$a=5k+1 \\Rightarrow a^2 = 5(5k^2+2k)+1$ (เหลือเศษ 1)</li>
+              <li>$a=5k+2 \\Rightarrow a^2 = 5(5k^2+4k)+4$ (เหลือเศษ 4)</li>
+              <li>$a=5k+3 \\Rightarrow a^2 = 5(5k^2+6k+1)+4$ (เหลือเศษ 4)</li>
+              <li>$a=5k+4 \\Rightarrow a^2 = 5(5k^2+8k+3)+1$ (เหลือเศษ 1)</li>
+            </ul>
+            <p class="mt-1">ทุกกรณี 5 หาร $a^2$ ไม่ลงตัว สรุปได้ตามต้องการ $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: 'ให้ $a \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"$a^2$ หารด้วย $3$ ไม่ลงตัว ก็ต่อเมื่อ $a$ หารด้วย $3$ ไม่ลงตัว"</strong>',
+          hint: 'ใช้แย้งสลับที่ของทั้งสองข้างซึ่งตรงกับข้อความ "$3 \\mid a^2 \\Leftrightarrow 3 \\mid a$" นั่นเอง!',
+          sol: `
+            <p><strong>1. ขาไป ($\\Rightarrow$):</strong> พิสูจน์แย้งสลับที่คือ ถ้า $3 \\mid a$ แล้ว $3 \\mid a^2$ — ให้ $a = 3k$ จะได้ $a^2 = 3(3k^2)$ จึงหารด้วย 3 ลงตัว</p>
+            <p class="mt-2"><strong>2. ขากลับ ($\\Leftarrow$):</strong> สมมติ $3 \\nmid a$ จะได้ $a = 3k+1$ หรือ $a = 3k+2$ เมื่อยกกำลังสองจะได้ $a^2 = 3(3k^2+2k)+1$ หรือ $3(3k^2+4k+1)+1$ ซึ่งเหลือเศษ 1 ทั้งคู่ (หาร 3 ไม่ลงตัว) $\\blacksquare$</p>
+          `
+        }
+      ],
+      q4: [
+        {
+          prompt: 'ให้ $n \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"ถ้า $n$ เป็นจำนวนคู่ แล้วจะมีจำนวนเต็ม $m$ เพียงจำนวนเดียวเท่านั้นที่ทำให้ $n^2 = 4m$"</strong>',
+          hint: 'Existence: ให้ $n = 2k$ แล้วเลือก $m = k^2$ • Uniqueness: สมมติ $n^2 = 4m_1 = 4m_2$ แล้วหาร 4 ทั้งสองข้าง',
+          sol: `
+            <p><strong>1. Existence:</strong> สมมติ $n$ เป็นคู่ จะมี $k \\in \\mathbb{Z}$ ซึ่ง $n = 2k$ จะได้ $n^2 = (2k)^2 = 4k^2$ เลือก $m = k^2 \\in \\mathbb{Z}$ จะได้ $n^2 = 4m$ จริง</p>
+            <p class="mt-2"><strong>2. Uniqueness:</strong> สมมติมี $m_1, m_2 \\in \\mathbb{Z}$ ซึ่ง $n^2 = 4m_1$ และ $n^2 = 4m_2$ จะได้ $4m_1 = 4m_2 \\Rightarrow m_1 = m_2$ ดังนั้นมี $m$ เพียงตัวเดียวเท่านั้น $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: 'ให้ $n \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"ถ้า $n$ เป็นจำนวนคี่ แล้วจะมีจำนวนเต็ม $m$ เพียงจำนวนเดียวเท่านั้นที่ทำให้ $n^2 = 8m + 1$"</strong>',
+          hint: 'ใช้ความจริงว่าในจำนวนเต็มสองจำนวนติดกัน $k(k+1)$ จะมีตัวหนึ่งเป็นคู่เสมอ ดังนั้น $k(k+1) = 2m$!',
+          sol: `
+            <p><strong>1. Existence:</strong> สมมติ $n = 2k+1$ จะได้ $n^2 = 4k^2+4k+1 = 4k(k+1)+1$ เนื่องจาก $k$ และ $k+1$ เป็นจำนวนเต็มเรียงกัน จึงมีตัวหนึ่งเป็นคู่เสมอ ให้ $k(k+1) = 2m$ (บาง $m\\in\\mathbb{Z}$) จะได้ $n^2 = 4(2m)+1 = 8m+1$</p>
+            <p class="mt-2"><strong>2. Uniqueness:</strong> สมมติ $8m_1+1 = 8m_2+1 \\Rightarrow 8m_1 = 8m_2 \\Rightarrow m_1 = m_2$ $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: 'ให้ $n \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"จะมีจำนวนเต็ม $m$ เพียงจำนวนเดียวเท่านั้นที่ทำให้ $n + m = 5$"</strong>',
+          hint: 'Existence: เลือก $m = 5 - n \\in \\mathbb{Z}$ • Uniqueness: สมมติ $n+m_1 = 5 = n+m_2$ แล้วลบ $n$',
+          sol: `
+            <p><strong>1. Existence:</strong> เลือก $m = 5 - n$ เนื่องจาก $n, 5 \\in \\mathbb{Z}$ จะได้ $m \\in \\mathbb{Z}$ และ $n + (5 - n) = 5$ จริง</p>
+            <p class="mt-2"><strong>2. Uniqueness:</strong> สมมติมี $m_1, m_2 \\in \\mathbb{Z}$ ซึ่ง $n + m_1 = 5$ และ $n + m_2 = 5$ จะได้ $n + m_1 = n + m_2 \\Rightarrow m_1 = m_2$ $\\blacksquare$</p>
+          `
+        }
+      ],
+      q5: [
+        {
+          prompt: '$3(4 + 4^2 + 4^3 + \\dots + 4^n) = 4^{n+1} - 4$ &nbsp; ทุก $n \\in \\mathbb{N}$',
+          hint: 'แยกพจน์ $4^{k+1}$ ออกมา แล้วกระจายเลข $3$ จะได้ $(4^{k+1}-4) + 3\\cdot 4^{k+1} = 4\\cdot 4^{k+1} - 4 = 4^{k+2} - 4$',
+          sol: `
+            <p><strong>Basis ($n=1$):</strong> ซ้าย $= 3(4) = 12$, ขวา $= 4^2 - 4 = 16 - 4 = 12$ (จริง)</p>
+            <p class="mt-2"><strong>Induction:</strong> สมมติจริงที่ $k$ จะได้:</p>
+            <div class="text-xs sm:text-sm overflow-x-auto mt-1">
+              $3(4+\\dots+4^k+4^{k+1}) = 3(4+\\dots+4^k) + 3\\cdot 4^{k+1} = (4^{k+1}-4) + 3\\cdot 4^{k+1} = (1+3)\\cdot 4^{k+1} - 4 = 4^{k+2}-4$
+            </div>
+            <p class="mt-1">ดังนั้น $p(k+1)$ จริง สรุปได้สำหรับทุก $n\\in\\mathbb{N}$ $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: '$4(5 + 5^2 + 5^3 + \\dots + 5^n) = 5^{n+1} - 5$ &nbsp; ทุก $n \\in \\mathbb{N}$',
+          hint: 'แทนสมมติฐานอุปนัยเป็น $5^{k+1} - 5$ แล้วบวกด้วย $4\\cdot 5^{k+1}$ จะได้ $5\\cdot 5^{k+1} - 5 = 5^{k+2} - 5$',
+          sol: `
+            <p><strong>Basis ($n=1$):</strong> ซ้าย $= 4(5) = 20$, ขวา $= 5^2 - 5 = 25 - 5 = 20$ (จริง)</p>
+            <p class="mt-2"><strong>Induction:</strong> สมมติจริงที่ $k$ จะได้:</p>
+            <div class="text-xs sm:text-sm overflow-x-auto mt-1">
+              $4(5+\\dots+5^k+5^{k+1}) = (5^{k+1}-5) + 4\\cdot 5^{k+1} = (1+4)\\cdot 5^{k+1} - 5 = 5\\cdot 5^{k+1} - 5 = 5^{k+2}-5$
+            </div>
+            <p class="mt-1">ดังนั้น $p(k+1)$ จริง สรุปได้สำหรับทุก $n\\in\\mathbb{N}$ $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: '$1 + 2 + 3 + \\dots + n = \\frac{n(n+1)}{2}$ &nbsp; ทุก $n \\in \\mathbb{N}$',
+          hint: 'แทนสมมติฐานอุปนัย $\\frac{k(k+1)}{2}$ แล้วบวกพจน์ถัดไป $(k+1)$ ดึงตัวร่วม $(k+1)$ ออกมา',
+          sol: `
+            <p><strong>Basis ($n=1$):</strong> ซ้าย $= 1$, ขวา $= \\frac{1(2)}{2} = 1$ (จริง)</p>
+            <p class="mt-2"><strong>Induction:</strong> สมมติจริงที่ $k$ จะได้:</p>
+            <div class="text-xs sm:text-sm overflow-x-auto mt-1">
+              $(1+\\dots+k) + (k+1) = \\frac{k(k+1)}{2} + (k+1) = (k+1)\\left(\\frac{k}{2}+1\\right) = \\frac{(k+1)(k+2)}{2}$
+            </div>
+            <p class="mt-1">ดังนั้น $p(k+1)$ จริง สรุปได้สำหรับทุก $n\\in\\mathbb{N}$ $\\blacksquare$</p>
+          `
+        },
+        {
+          prompt: '$1 + 3 + 5 + \\dots + (2n-1) = n^2$ &nbsp; ทุก $n \\in \\mathbb{N}$',
+          hint: 'พจน์ถัดไปเมื่อ $n = k+1$ คือ $2(k+1)-1 = 2k+1$ นำไปบวกกับ $k^2$ จะเป็นกำลังสองสมบูรณ์!',
+          sol: `
+            <p><strong>Basis ($n=1$):</strong> ซ้าย $= 1$, ขวา $= 1^2 = 1$ (จริง)</p>
+            <p class="mt-2"><strong>Induction:</strong> สมมติจริงที่ $k$ จะได้:</p>
+            <div class="text-xs sm:text-sm overflow-x-auto mt-1">
+              $1+3+\\dots+(2k-1)+(2k+1) = k^2 + 2k + 1 = (k+1)^2$
+            </div>
+            <p class="mt-1">ดังนั้น $p(k+1)$ จริง สรุปได้สำหรับทุก $n\\in\\mathbb{N}$ $\\blacksquare$</p>
+          `
+        }
+      ]
+    };
+
+    // Original Quiz 1 Q2 items
+    const q2OriginalItems = [
+      { id: 'a', expr: '$\\exists x \\in \\mathbb{N} \\forall y \\in \\mathbb{N},\\; x + y = y$', answer: false, reason: 'เป็น <strong>เท็จ</strong> เพราะต้องมี $x = 0$ จึงจะทำให้ $x+y=y$ ทุก $y$ แต่ $\\mathbb{N} = \\{1,2,3,\\dots\\}$ ไม่มี $0$' },
+      { id: 'b', expr: '$\\forall x \\in \\mathbb{R} \\exists y \\in \\mathbb{R},\\; y^2 = x$', answer: false, reason: 'เป็น <strong>เท็จ</strong> ตัวอย่างค้านคือ $x = -1 \\in \\mathbb{R}$ ไม่มี $y\\in\\mathbb{R}$ ที่ $y^2 = -1$' },
+      { id: 'c', expr: '$\\forall x \\in U \\forall y \\in U,\\; xy < 2$ &nbsp; ($U=\\{-1,0,1\\}$)', answer: true, reason: 'เป็น <strong>จริง</strong> ผลคูณที่เป็นไปได้คือ $-1, 0, 1$ ซึ่งน้อยกว่า $2$ ทุกคู่' },
+      { id: 'd', expr: '$\\forall x \\in U \\exists y \\in U,\\; x + y = 0$ &nbsp; ($U=\\{-1,0,1\\}$)', answer: true, reason: 'เป็น <strong>จริง</strong> ทุก $x\\in U$ เลือก $y = -x \\in U$ ได้เสมอ' },
+      { id: 'e', expr: '$\\exists x \\in U \\forall y \\in U,\\; x \\le y$ &nbsp; ($U=\\{-1,0,1\\}$)', answer: true, reason: 'เป็น <strong>จริง</strong> เลือก $x = -1 \\in U$ จะได้ $-1 \\le y$ ทุก $y\\in U$' },
+      { id: 'f', expr: '$\\exists y \\in U \\forall x \\in U,\\; x + y = 0$ &nbsp; ($U=\\{-1,0,1\\}$)', answer: false, reason: 'เป็น <strong>เท็จ</strong> ไม่มี $y$ ตัวเดียวที่บวกกับ $-1,0,1$ แล้วได้ $0$ พร้อมกัน' }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT
+    // =========================================================================
+    const STORE_KEY = 'longtiw_complete_state_v1';
+    let saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+    let state = {
+      view: 'home', // home, ch1, ch2, ch3, quiz1, similar
+      done: saved.done || {}, // { ch1, ch2, ch3, q1, q2, q3, q4, q5 }
+      q2Ans: saved.q2Ans || {},
+      simQ2Ans: {},
+      simIdx: { q1: 0, q2: 0, q3: 0, q4: 0, q5: 0 },
+      examMode: false,
+      timeLeft: 60 * 60
+    };
+    let timerInterval = null;
+
+    function persist() {
+      localStorage.setItem(STORE_KEY, JSON.stringify({ done: state.done, q2Ans: state.q2Ans }));
+    }
+
+    function getProgress() {
+      const keys = ['ch1', 'ch2', 'ch3', 'q1', 'q2', 'q3', 'q4', 'q5'];
+      const doneCount = keys.filter(k => !!state.done[k]).length;
+      return { doneCount, total: keys.length, pct: Math.round((doneCount / keys.length) * 100) };
+    }
+
+    // MathJax is loaded asynchronously. Wait until it is ready, then typeset
+    // the newly rendered page content. This also works for quiz content
+    // inserted later by render().
+    function renderMath(target = document.body) {
+      if (!window.MathJax || !window.MathJax.startup) return;
+      window.MathJax.startup.promise
+        .then(() => {
+          if (window.MathJax.typesetClear) window.MathJax.typesetClear([target]);
+          return window.MathJax.typesetPromise([target]);
+        })
+        .catch((err) => console.error('MathJax typesetting error:', err));
+    }
+
+    // =========================================================================
+    // SIDEBAR
+    // =========================================================================
+    function renderSidebar() {
+      const prog = getProgress();
+      document.getElementById('sidebarProgressText').textContent = prog.pct + '%';
+      document.getElementById('sidebarProgressBar').style.width = prog.pct + '%';
+
+      const items = [
+        { id: 'home', icon: '🏠', label: 'หน้าแรก (Dashboard)', section: null },
+        { id: 'ch1', icon: '🧠', label: 'บทที่ 1: ตรรกศาสตร์', badge: state.done.ch1 ? '✓' : 'ออกสอบ', section: 'เนื้อหาที่ออกสอบ (3 บท)' },
+        { id: 'ch2', icon: '✍️', label: 'บทที่ 2: ระเบียบวิธีพิสูจน์', badge: state.done.ch2 ? '✓' : 'ออกสอบ' },
+        { id: 'ch3', icon: '🔢', label: 'บทที่ 3: อุปนัยเชิงคณิตฯ', badge: state.done.ch3 ? '✓' : 'ออกสอบ' },
+        { id: 'quiz1', icon: '📝', label: 'แนวข้อสอบย่อยครั้งที่ 1', badge: '28 คะแนน', section: 'ตะลุยข้อสอบ & สุ่มคู่ขนาน' },
+        { id: 'similar', icon: '🎲', label: 'สุ่มออกข้อสอบคล้ายกัน', badge: 'ไม่จำกัด' }
+      ];
+
+      let html = '';
+      items.forEach(it => {
+        if (it.section) {
+          html += `<div class="pt-3 pb-1 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">${it.section}</div>`;
+        }
+        const active = state.view === it.id;
+        html += `
+          <button onclick="navigate('${it.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition ${active ? 'bg-navy-900 text-white shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+            <span class="flex items-center gap-2.5 truncate">
+              <span class="text-base shrink-0">${it.icon}</span>
+              <span class="truncate">${it.label}</span>
+            </span>
+            ${it.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${active ? 'bg-white/20 text-white' : (it.badge === '✓' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400')}">${it.badge}</span>` : ''}
+          </button>
+        `;
+      });
+      document.getElementById('navLinks').innerHTML = html;
+    }
+
+    // =========================================================================
+    // VIEWS
+    // =========================================================================
+    function renderHome() {
+      const prog = getProgress();
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-sky-700 text-white p-6 sm:p-8 shadow-lg">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-sky-300/90 shadow-md bg-gradient-to-br from-navy-900 to-sky-500 flex items-center justify-center shrink-0">
+                <img src="GEM_PHOTO_DC9480DE-46C6-47EF-8120-A26EBEB4F373_L0_001_746164ED-6B63-40A6-8F26-D1716635D140_BBFFEF38-FCA7-44EF-B23B-EF930415F3A9.jpeg" alt="โลโก้ลองติว" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <span class="hidden w-full h-full items-center justify-center font-heading font-bold text-white text-sm">∑</span>
+              </div>
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-sky-100 text-xs font-semibold">
+                🎓 ลองติว • หลักการคณิตศาสตร์สำหรับครู
+              </span>
+            </div>
+            <h2 class="font-heading text-2xl sm:text-3xl font-bold leading-snug">ติวครบ 3 บท + แนวข้อสอบย่อยครั้งที่ 1 (12%)</h2>
+            <p class="text-sky-100/90 mt-2 text-sm sm:text-base max-w-2xl">
+              รวมเนื้อหาเฉพาะที่ออกสอบจริงทั้ง 3 บท พร้อมโหมดจับเวลาทำข้อสอบ 60 นาที และระบบ <strong>สุ่มออกข้อสอบคล้ายกัน (Similar Exam Generator)</strong> ให้ฝึกทำซ้ำจนมั่นใจ
+            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button onclick="navigate('quiz1')" class="px-5 py-2.5 rounded-xl bg-white text-navy-900 font-heading font-semibold text-sm shadow hover:bg-sky-50 transition">
+                📝 เริ่มทำแนวข้อสอบจริง (28 คะแนน)
+              </button>
+              <button onclick="navigate('similar')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-heading font-semibold text-sm shadow transition">
+                🎲 สุ่มออกข้อสอบคล้ายกัน
+              </button>
+            </div>
+            <div class="mt-6 bg-white/10 rounded-2xl p-4 border border-white/15">
+              <div class="flex justify-between text-xs sm:text-sm mb-1.5">
+                <span class="text-sky-100">ความคืบหน้ารวม (3 บท + แนวข้อสอบ 5 ข้อ)</span>
+                <span class="font-bold">${prog.doneCount} / ${prog.total} รายการ (${prog.pct}%)</span>
+              </div>
+              <div class="w-full h-2.5 bg-navy-950/50 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 rounded-full transition-all duration-500" style="width:${prog.pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          ${colorLegendHTML}
+
+          <!-- Exam Blueprint Map -->
+          <div>
+            <h3 class="font-heading text-lg font-bold text-navy-900 dark:text-white mb-3">🗺️ แผนที่เนื้อหาที่ออกสอบ (Exam Blueprint)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div onclick="navigate('ch1')" class="cursor-pointer card-smooth bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-sky-400 shadow-sm">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-2xl">🧠</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">ข้อ 1–2 (7 คะแนน)</span>
+                </div>
+                <h4 class="font-heading font-bold text-navy-900 dark:text-sky-300">บทที่ 1: ตรรกศาสตร์</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ประพจน์, ตัวเชื่อม 5 ชนิด, กฎ E1–E27 (เน้น E6, E7, E12, E13, E14), ตัวบ่งปริมาณซ้อน $\\forall, \\exists$</p>
+              </div>
+              <div onclick="navigate('ch2')" class="cursor-pointer card-smooth bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-sky-400 shadow-sm">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-2xl">✍️</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">ข้อ 3–4 (14 คะแนน)</span>
+                </div>
+                <h4 class="font-heading font-bold text-navy-900 dark:text-sky-300">บทที่ 2: ระเบียบวิธีพิสูจน์</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Direct/Contraposition, พิสูจน์ $p\\Leftrightarrow q$, แบ่งกรณีเหลือเศษ, และความเป็นหนึ่งเดียว $\\exists! m$</p>
+              </div>
+              <div onclick="navigate('ch3')" class="cursor-pointer card-smooth bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-sky-400 shadow-sm">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-2xl">🔢</span>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">ข้อ 5 (7 คะแนน)</span>
+                </div>
+                <h4 class="font-heading font-bold text-navy-900 dark:text-sky-300">บทที่ 3: อุปนัยเชิงคณิตฯ</h4>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">หลักโดมิโนและ PMI, Basis Step, Induction Step กับอนุกรมเรขาคณิตและเลขคณิต</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function doneBtnHTML(key, label = 'อ่านเข้าใจแล้ว') {
+      const d = !!state.done[key];
+      return `
+        <button onclick="toggleDone('${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${d ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-500'}">
+          <span>${d ? '✓' : '○'}</span> ${d ? 'เข้าใจแล้ว' : label}
+        </button>
+      `;
+    }
+
+    function renderCh1() {
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="rounded-3xl bg-gradient-to-br from-navy-950 to-blue-700 text-white p-6 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div>
+              <div class="text-xs font-semibold text-sky-200 mb-1">บทที่ 1 (ออกข้อสอบ ข้อ 1–2 รวม 7 คะแนน)</div>
+              <h2 class="font-heading text-2xl font-bold">🧠 ตรรกศาสตร์ (เฉพาะที่ออกสอบ)</h2>
+            </div>
+            ${doneBtnHTML('ch1')}
+          </div>
+
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-5">
+            <h3 class="font-heading font-bold text-lg text-navy-900 dark:text-sky-300">1. ประพจน์ ตัวเชื่อม 5 ชนิด & ตารางค่าความจริง</h3>
+            <div class="overflow-x-auto rounded-xl border border-blue-200 dark:border-blue-800">
+              <table class="w-full text-sm text-center">
+                <thead class="bg-navy-900 text-white">
+                  <tr>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$p$</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$q$</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$\\sim p$</div>
+                      <div class="text-[11px] font-normal text-sky-200 mt-0.5">(นิเสธ / ไม่)</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$p \\land q$</div>
+                      <div class="text-[11px] font-normal text-sky-200 mt-0.5">(และ)</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$p \\lor q$</div>
+                      <div class="text-[11px] font-normal text-sky-200 mt-0.5">(หรือ)</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$p \\Rightarrow q$</div>
+                      <div class="text-[11px] font-normal text-sky-200 mt-0.5">(ถ้า...แล้ว...)</div>
+                    </th>
+                    <th class="py-3 px-3 align-middle">
+                      <div class="font-bold text-base">$p \\Leftrightarrow q$</div>
+                      <div class="text-[11px] font-normal text-sky-200 mt-0.5">(ก็ต่อเมื่อ)</div>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-700 bg-white dark:bg-slate-900">
+                  <tr><td class="py-2 font-semibold">T</td><td>T</td><td>F</td><td class="bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-700 dark:text-emerald-300">T</td><td>T</td><td>T</td><td class="bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-700 dark:text-emerald-300">T</td></tr>
+                  <tr><td class="py-2 font-semibold">T</td><td>F</td><td>F</td><td>F</td><td>T</td><td class="bg-rose-50 dark:bg-rose-950/40 font-bold text-rose-700 dark:text-rose-300">F</td><td>F</td></tr>
+                  <tr><td class="py-2 font-semibold">F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+                  <tr><td class="py-2 font-semibold">F</td><td>F</td><td>T</td><td>F</td><td class="bg-rose-50 dark:bg-rose-950/40 font-bold text-rose-700 dark:text-rose-300">F</td><td>T</td><td class="bg-emerald-50 dark:bg-emerald-950/40 font-bold text-emerald-700 dark:text-emerald-300">T</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Thai Keywords Table -->
+            <div class="rounded-2xl border border-blue-200 dark:border-blue-800 bg-blue-50/60 dark:bg-blue-950/30 p-4 sm:p-5 space-y-3">
+              <div class="font-heading font-bold text-sm sm:text-base text-blue-900 dark:text-blue-200 flex items-center gap-2">
+                <span>📌</span>
+                <span>ตารางคำสำคัญในโจทย์ภาษาไทยสำหรับแปลงเป็นสัญลักษณ์ (สำคัญมาก!)</span>
+              </div>
+              <div class="overflow-x-auto rounded-xl border border-blue-200/80 dark:border-blue-800/80 bg-white dark:bg-slate-900">
+                <table class="w-full text-xs sm:text-sm text-left">
+                  <thead class="bg-blue-100/80 dark:bg-blue-900/50 text-blue-900 dark:text-blue-100">
+                    <tr>
+                      <th class="py-2.5 px-3 font-heading font-semibold w-44">สัญลักษณ์</th>
+                      <th class="py-2.5 px-3 font-heading font-semibold">คำภาษาไทยที่พบบ่อยในโจทย์</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-navy-900 dark:text-sky-300 align-top whitespace-nowrap">และ ($\\land$)</td>
+                      <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">“และ”, <strong class="text-rose-600 dark:text-rose-400">“แต่”</strong>, “ทั้ง...และ...”, “พร้อมกับ”, “พร้อมทั้ง”</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-navy-900 dark:text-sky-300 align-top whitespace-nowrap">หรือ ($\\lor$)</td>
+                      <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">“หรือ”, “อย่างน้อยหนึ่งอย่าง”, “อย่างใดอย่างหนึ่ง”</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-navy-900 dark:text-sky-300 align-top whitespace-nowrap">นิเสธ ($\\sim$)</td>
+                      <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">“ไม่...”, “มิได้...”, “ไม่เป็น...”, “ไม่จริงที่ว่า...”</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-navy-900 dark:text-sky-300 align-top whitespace-nowrap">ถ้า...แล้ว... ($\\Rightarrow$)</td>
+                      <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">“ถ้า $p$ แล้ว $q$”, “$p$ ทำให้เกิด $q$”, “$q$ เมื่อ $p$”, <strong class="text-rose-600 dark:text-rose-400">“$q$ ถ้า $p$”</strong>, “$p$ เป็นเงื่อนไขเพียงพอสำหรับ $q$”, “$q$ เป็นเงื่อนไขจำเป็นสำหรับ $p$”</td>
+                    </tr>
+                    <tr>
+                      <td class="py-2.5 px-3 font-bold text-navy-900 dark:text-sky-300 align-top whitespace-nowrap">ก็ต่อเมื่อ ($\\Leftrightarrow$)</td>
+                      <td class="py-2.5 px-3 text-slate-700 dark:text-slate-200">“...ก็ต่อเมื่อ...”, “เป็นเงื่อนไขจำเป็นและเพียงพอ”</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Red Warning Box -->
+              <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-l-4 border-rose-500 text-xs sm:text-sm text-rose-900 dark:text-rose-100 space-y-1.5">
+                <div class="font-heading font-bold text-rose-700 dark:text-rose-300">⚠️ จุดระวังพลาดบ่อยที่สุดตอนอ่านโจทย์แปลงเป็นประพจน์!</div>
+                <p>1. <strong>“$q$ ถ้า $p$”</strong> ต้องแปลงเป็น <strong>$p \\Rightarrow q$</strong> (<span class="underline decoration-rose-500 font-semibold">ไม่ใช่</span> $q \\Rightarrow p$!) ให้จำเสมอว่าข้อความที่อยู่<strong>หลังคำว่า “ถ้า”</strong> คือตัวตั้ง ($p$)</p>
+                <p>2. คำว่า <strong>“แต่”</strong> ในทางตรรกศาสตร์มีค่าเหมือน <strong>“และ” ($\\land$)</strong> เช่น “สอบผ่านแต่ไม่เต็ม” แปลงเป็น $p \\land \\sim q$</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- NEW SECTION: แปลงข้อความภาษาไทย → ประพจน์สัญลักษณ์ (Step-by-Step) -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm">
+            <h3 class="font-heading font-bold text-lg text-navy-900 dark:text-sky-300 flex items-center gap-2">
+              <span>🔄</span>
+              <span>แปลงข้อความภาษาไทย → ประพจน์สัญลักษณ์ (Step-by-Step)</span>
+            </h3>
+
+            <!-- 3-Step Method -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+              <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 space-y-1">
+                <div class="font-heading font-bold text-amber-800 dark:text-amber-300">Step 1: หั่นประโยคหาตัวเชื่อมหลัก</div>
+                <p class="text-slate-700 dark:text-slate-200">วงคำว่า <strong>“ถ้า...แล้ว”</strong>, <strong>“ก็ต่อเมื่อ”</strong>, <strong>“หรือ”</strong>, <strong>“และ / แต่”</strong> และตัวบ่งปริมาณ (<strong>ทุก / มี / ไม่มี</strong>)</p>
+              </div>
+              <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border-l-4 border-blue-600 space-y-1">
+                <div class="font-heading font-bold text-blue-800 dark:text-blue-300">Step 2: ตั้งตัวแปร $p, q, r$</div>
+                <p class="text-slate-700 dark:text-slate-200">แทนข้อความย่อยที่ <strong>ไม่มีคำเชื่อมปน</strong> ด้วย $p, q, r$ (ถ้าเป็นปฏิเสธให้ใช้ $\\sim$ นำหน้าตัวแปรเดิม)</p>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border-l-4 border-rose-500 space-y-1">
+                <div class="font-heading font-bold text-rose-800 dark:text-rose-300">Step 3: ประกอบสัญลักษณ์ + เช็กจุดหลอก</div>
+                <p class="text-slate-700 dark:text-slate-200">เช็กจุดพลาดยอดฮิต: <strong>“แต่”</strong> $= \\land$, <strong>“$q$ ถ้า $p$”</strong> $= p \\Rightarrow q$, <strong>“ไม่มี $x$ ใด...”</strong> $= \\forall x, \\sim p(x)$</p>
+              </div>
+            </div>
+
+            <!-- 7 Worked Examples -->
+            <div class="space-y-3 text-xs sm:text-sm">
+              <div class="p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                <div class="font-heading font-bold text-emerald-800 dark:text-emerald-300">ตัวอย่างที่ 1 (กำหนดประพจน์ A–D จากเอกสาร)</div>
+                <p class="text-slate-700 dark:text-slate-200"><strong>กำหนด:</strong> $A$: $3 < 5$, &nbsp; $B$: $5$ หาร $3$ ไม่ลงตัว, &nbsp; $C$: $6$ ไม่เป็นจำนวนเต็มคี่, &nbsp; $D$: $8$ เป็นจำนวนเฉพาะ</p>
+                <p class="text-slate-800 dark:text-slate-100"><strong>โจทย์:</strong> “<u>ถ้า</u> 3 มีค่าไม่น้อยกว่า 5 <u>หรือ</u> 8 เป็นจำนวนเฉพาะ <u>แล้ว</u> 6 เป็นจำนวนเต็มคี่ <u>และ</u> 5 หาร 3 ได้ลงตัว”</p>
+                <div class="bg-white dark:bg-slate-900 px-3.5 py-2 rounded-lg border border-emerald-200 dark:border-emerald-800 font-semibold text-navy-900 dark:text-sky-300">
+                  ➜ สัญลักษณ์: &nbsp; $(\\sim A \\lor D) \\Rightarrow (\\sim C \\land \\sim B)$
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div class="font-heading font-bold text-blue-800 dark:text-blue-300">ตัวอย่างที่ 2 (ตัวบ่งปริมาณ $\\exists$)</div>
+                  <p>“มีจำนวนเต็ม $x$ ซึ่ง $4 - x \\le 5$”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $\\exists x \\in \\mathbb{Z},\\; 4 - x \\le 5$</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div class="font-heading font-bold text-blue-800 dark:text-blue-300">ตัวอย่างที่ 3 (ตัวบ่งปริมาณ $\\forall$)</div>
+                  <p>“จำนวนจริงทุกจำนวนมีค่ามากกว่า $-3$”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $\\forall x \\in \\mathbb{R},\\; x > -3$</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div class="font-heading font-bold text-blue-800 dark:text-blue-300">ตัวอย่างที่ 4 (ตัวบ่งปริมาณซ้อนเงื่อนไข)</div>
+                  <p>“มีจำนวนตรรกยะที่ไม่เป็นจำนวนเต็ม”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $\\exists x \\in \\mathbb{Q},\\; x \\notin \\mathbb{Z}$</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-1">
+                  <div class="font-heading font-bold text-rose-800 dark:text-rose-300">ตัวอย่างที่ 5 (ระวัง! คำว่า “ไม่มี...ใดเลย”)</div>
+                  <p>“ไม่มีจำนวนนับใดเลยที่มีค่าน้อยกว่า $1$”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $\\forall x \\in \\mathbb{N},\\; \\sim(x < 1)$ &nbsp;หรือ&nbsp; $\\sim\\exists x \\in \\mathbb{N},\\; x < 1$</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div class="font-heading font-bold text-blue-800 dark:text-blue-300">ตัวอย่างที่ 6 (อนุกรมลู่เข้า)</div>
+                  <p>“ถ้าอนุกรมลู่เข้า ($p$) แล้ว $\\lim a_n = 0$ ($q$)”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $p \\Rightarrow q$</p>
+                  <p class="text-[11px] text-slate-600 dark:text-slate-300">แย้งสลับที่: $\\sim q \\Rightarrow \\sim p$ &nbsp;|&nbsp; นิเสธ: $p \\land \\sim q$</p>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1">
+                  <div class="font-heading font-bold text-blue-800 dark:text-blue-300">ตัวอย่างที่ 7 (ตัวบ่งปริมาณซ้อน)</div>
+                  <p>“สำหรับจำนวนนับ $x$ ใดๆ มีจำนวนนับ $y$ ซึ่ง $x \\mid y$”</p>
+                  <p class="font-bold text-emerald-700 dark:text-emerald-400">➜ $\\forall x \\in \\mathbb{N}\\exists y \\in \\mathbb{N},\\; x \\mid y$</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-heading font-bold text-lg text-navy-900 dark:text-sky-300">2. กฎการสมมูล E1–E27 (เน้นสีแดง = ออกสอบบ่อย!)</h3>
+            <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5">
+              <div><strong>(E1)</strong> $\\sim(\\sim p) \\equiv p$</div>
+              <div><strong>(E2)</strong> $p \\land p \\equiv p$</div>
+              <div><strong>(E3)</strong> $p \\lor p \\equiv p$</div>
+              <div><strong>(E4)</strong> $p \\land q \\equiv q \\land p$</div>
+              <div><strong>(E5)</strong> $p \\lor q \\equiv q \\lor p$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E6) $\\sim(p \\land q) \\equiv \\sim p \\lor \\sim q$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E7) $\\sim(p \\lor q) \\equiv \\sim p \\land \\sim q$</div>
+              <div><strong>(E8)</strong> $p \\land (q \\land r) \\equiv (p \\land q) \\land r$</div>
+              <div><strong>(E9)</strong> $p \\lor (q \\lor r) \\equiv (p \\lor q) \\lor r$</div>
+              <div><strong>(E10)</strong> $p \\land (q \\lor r) \\equiv (p \\land q) \\lor (p \\land r)$</div>
+              <div><strong>(E11)</strong> $p \\lor (q \\land r) \\equiv (p \\lor q) \\land (p \\lor r)$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E12) $p \\Rightarrow q \\equiv \\sim p \\lor q$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E13) $p \\Rightarrow q \\equiv \\sim q \\Rightarrow \\sim p$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E14) $\\sim(p \\Rightarrow q) \\equiv p \\land \\sim q$</div>
+              <div><strong>(E15)</strong> $p \\Leftrightarrow q \\equiv q \\Leftrightarrow p$</div>
+              <div><strong>(E16)</strong> $p \\Rightarrow (q \\land r) \\equiv (p \\Rightarrow q) \\land (p \\Rightarrow r)$</div>
+              <div><strong>(E17)</strong> $(p \\lor q) \\Rightarrow r \\equiv (p \\Rightarrow r) \\land (q \\Rightarrow r)$</div>
+              <div><strong>(E18)</strong> $(p \\land q) \\Rightarrow r \\equiv p \\Rightarrow (q \\Rightarrow r)$</div>
+              <div class="text-rose-700 dark:text-rose-300 font-bold">★ (E19) $p \\Leftrightarrow q \\equiv (p \\Rightarrow q) \\land (q \\Rightarrow p)$</div>
+              <div><strong>(E20)</strong> $p \\land (p \\lor q) \\equiv p$</div>
+              <div><strong>(E21)</strong> $p \\lor (p \\land q) \\equiv p$</div>
+              <div><strong>(E22)</strong> $p \\land T \\equiv p$</div>
+              <div><strong>(E23)</strong> $p \\lor F \\equiv p$</div>
+              <div><strong>(E24)</strong> $p \\land F \\equiv F$</div>
+              <div><strong>(E25)</strong> $p \\lor T \\equiv T$</div>
+              <div><strong>(E26)</strong> $p \\land \\sim p \\equiv F$</div>
+              <div><strong>(E27)</strong> $p \\lor \\sim p \\equiv T$</div>
+            </div>
+          </section>
+
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-heading font-bold text-lg text-navy-900 dark:text-sky-300">3. ทริกตัวบ่งปริมาณซ้อน ($\\forall, \\exists$) & การหานิเสธ</h3>
+            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 text-sm space-y-1.5">
+              <p><strong>• $\\forall x \\exists y, p(x,y)$:</strong> เลือก $y$ ใหม่ตามแต่ละ $x$ ได้ (ยืดหยุ่นกว่า → จริงง่ายกว่า)</p>
+              <p><strong>• $\\exists y \\forall x, p(x,y)$:</strong> ต้องหา $y$ <strong>เพียงตัวเดียวที่คงที่</strong> ใช้ได้กับ $x$ ทุกตัวพร้อมกัน!</p>
+              <p><strong>• นิเสธ:</strong> $\\neg(\\forall x \\exists y, p(x,y)) \\equiv \\exists x \\forall y, \\neg p(x,y)$ (สลับ $\\forall \\leftrightarrow \\exists$ และใส่นิเสธที่ $p$)</p>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCh2() {
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="rounded-3xl bg-gradient-to-br from-sky-900 to-cyan-700 text-white p-6 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div>
+              <div class="text-xs font-semibold text-sky-200 mb-1">บทที่ 2 (ออกข้อสอบ ข้อ 3–4 รวม 14 คะแนน!)</div>
+              <h2 class="font-heading text-2xl font-bold">✍️ ระเบียบวิธีการพิสูจน์ (Methods of Proof)</h2>
+            </div>
+            ${doneBtnHTML('ch2')}
+          </div>
+
+          <!-- NEW SECTION: ขั้นตอนที่ 0 ก่อนลงมือพิสูจน์ -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-amber-300 dark:border-amber-700 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg text-amber-800 dark:text-amber-300 flex items-center gap-2">
+              <span>🧭</span>
+              <span>ขั้นตอนที่ 0 ก่อนลงมือพิสูจน์: แปลงโจทย์เป็นสัญลักษณ์เพื่อเลือกกรอบ!</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              อ่านโจทย์แล้วแปลงเป็นรูปสัญลักษณ์ก่อนทุกครั้ง จะช่วยให้เลือกใช้กรอบการพิสูจน์ด้านล่างได้อย่างแม่นยำและไม่หลงทาง
+            </p>
+            <div class="overflow-x-auto rounded-xl border border-amber-200 dark:border-amber-800">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-amber-100/90 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200">
+                  <tr>
+                    <th class="py-2.5 px-3 font-heading font-semibold">ข้อความโจทย์ภาษาไทย</th>
+                    <th class="py-2.5 px-3 font-heading font-semibold">รูปสัญลักษณ์</th>
+                    <th class="py-2.5 px-3 font-heading font-semibold">กรอบที่ควรเลือกใช้</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                  <tr>
+                    <td class="py-2.5 px-3">“ถ้า $a$ และ $b$ เป็นจำนวนคี่ แล้ว $(a+b)^2$ เป็นจำนวนคู่”</td>
+                    <td class="py-2.5 px-3 font-semibold text-navy-900 dark:text-sky-300 whitespace-nowrap">$(p \\land q) \\Rightarrow r$</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-800 dark:text-blue-300 font-bold text-xs">1.1 Direct Proof</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3">“ถ้า $a^2 + 3$ เป็นจำนวนคู่ แล้ว $a$ เป็นจำนวนคี่”</td>
+                    <td class="py-2.5 px-3 font-semibold text-navy-900 dark:text-sky-300 whitespace-nowrap">$p \\Rightarrow q$</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 font-bold text-xs">1.2 Contraposition ($\\sim q \\Rightarrow \\sim p$)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3">“$3m$ เป็นจำนวนเต็มคู่ ก็ต่อเมื่อ $m$ เป็นจำนวนเต็มคู่”</td>
+                    <td class="py-2.5 px-3 font-semibold text-navy-900 dark:text-sky-300 whitespace-nowrap">$p \\Leftrightarrow q$</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-xs">2. แยก 2 ขา ($\\Rightarrow$ และ $\\Leftarrow$)</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3">“ถ้า $x \\in \\mathbb{R}$ ซึ่ง $x^2 - 4x + 3 > 0$ แล้ว $x < 1$ หรือ $x > 3$”</td>
+                    <td class="py-2.5 px-3 font-semibold text-navy-900 dark:text-sky-300 whitespace-nowrap">$p \\Rightarrow (q \\lor r)$</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 font-bold text-xs">3. แบ่งกรณี / 4. $p \\lor q \\equiv \\sim p \\Rightarrow q$</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 px-3">“มีจำนวนจริงเพียงจำนวนเดียวที่ $\\sqrt{x + 2} = x$”</td>
+                    <td class="py-2.5 px-3 font-semibold text-navy-900 dark:text-sky-300 whitespace-nowrap">$\\exists! x \\in \\mathbb{R},\\; p(x)$</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 font-bold text-xs">6. Existence + Uniqueness</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 0. การบอกว่า “ฉันมี” -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">0. การบอกว่า “ฉันมี”</h3>
+
+            <div class="mx-auto max-w-2xl border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 sm:px-8 py-6 text-slate-900 dark:text-slate-100 shadow-sm">
+              <div class="font-heading font-bold text-base sm:text-lg mb-4">
+                โครงร่างพิสูจน์สำหรับข้อความ $\\exists x \\in D,\\; p(x)$
+              </div>
+              <div class="space-y-2.5 text-sm sm:text-base leading-relaxed">
+                <div>
+                  <span class="italic font-semibold mr-2">Proof.</span>
+                  เลือก $x =$ <span class="inline-block border-b-2 border-slate-700 dark:border-slate-300 w-28 sm:w-36 align-middle">&nbsp;</span>
+                </div>
+                <div class="pl-0 sm:pl-4">
+                  แสดงว่า/สรุปว่า/อธิบายว่า &nbsp; ‘$x \\in D$’ &nbsp; และ &nbsp; ‘$x$ สอดคล้อง $p(x)$’
+                </div>
+              </div>
+            </div>
+
+            <!-- Worked Example for 0 -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                Ex. จงพิสูจน์ว่า มีจำนวนจริง $x$ ซึ่ง $\\sqrt{x + 55} = x - 1$
+              </div>
+              <div class="pl-4 border-l-2 border-amber-500 text-xs sm:text-sm text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 py-2 pr-3 rounded-r-lg">
+                <strong>กระดาษทด:</strong> $x + 55 = (x-1)^2 \\Rightarrow x^2 - 3x - 54 = 0 \\Rightarrow (x-9)(x+6) = 0$ ได้ $x = 9$ (ใช้ได้) หรือ $x = -6$ (ใช้ไม่ได้เพราะฝั่งขวาติดลบ)
+              </div>
+              <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100">
+                <div><span class="italic font-semibold">Proof.</span> &nbsp; เลือก $x = 9$</div>
+                <div class="pl-4">จะเห็นว่า $x = 9 \\in \\mathbb{R}$</div>
+                <div class="pl-4">จะได้ว่า &nbsp; ข้างซ้าย $= \\sqrt{9 + 55} = \\sqrt{64} = 8$ &nbsp; และ &nbsp; ข้างขวา $= 9 - 1 = 8$</div>
+                <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้น มีจำนวนจริง $x$ ซึ่ง $\\sqrt{x + 55} = x - 1$ เป็นจริง $\\blacksquare$</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 1. การพิสูจน์ข้อความ p ⇒ q -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-8">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">1. การพิสูจน์ข้อความ $p \\Rightarrow q$</h3>
+
+            <!-- 1.1 Direct Proof -->
+            <div class="space-y-4">
+              <h4 class="font-heading font-bold text-base text-slate-800 dark:text-slate-100">1.1 การพิสูจน์โดยตรง (direct proof)</h4>
+              <div class="mx-auto max-w-md border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 py-6 text-center text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+                <div>สมมติให้ $p$ (เป็นจริง)</div>
+                <div class="text-xl leading-none font-bold text-slate-500 dark:text-slate-400">⋮</div>
+                <div>ดังนั้นจึงสรุปได้ว่า $q$ (เป็นจริง)</div>
+              </div>
+              <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-1.5">
+                <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                  Ex. เมื่อ $a$ เป็นจำนวนเต็ม จงพิสูจน์ว่า ถ้า $a$ เป็นจำนวนคู่ แล้ว $a^2$ เป็นจำนวนคู่
+                </div>
+                <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100">
+                  <div><span class="italic font-semibold">Proof.</span> &nbsp; ให้ $a \\in \\mathbb{Z}$ สมมติให้ $a$ เป็นจำนวนคู่</div>
+                  <div class="pl-4">ดังนั้นจะมีจำนวนเต็ม $n \\in \\mathbb{Z}$ ซึ่ง $a = 2n$ &nbsp; <span class="text-xs text-slate-500">(บทนิยามจำนวนคู่)</span></div>
+                  <div class="pl-4">จะได้ว่า &nbsp; $a^2 = (2n)^2 = 4n^2 = 2(2n^2)$</div>
+                  <div class="pl-4">ให้ $m = 2n^2$ เนื่องจาก $n \\in \\mathbb{Z}$ จะได้ว่า $m \\in \\mathbb{Z}$ และ $a^2 = 2m$</div>
+                  <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้นจึงสรุปได้ว่า $a^2$ เป็นจำนวนคู่ $\\blacksquare$</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1.2 Contraposition -->
+            <div class="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <h4 class="font-heading font-bold text-base text-slate-800 dark:text-slate-100">1.2 การพิสูจน์โดยการแย้งสลับที่ (proof by contraposition) <span class="text-xs font-bold text-rose-600 dark:text-rose-400 ml-1">★ ออกสอบบ่อย</span></h4>
+              <div class="mx-auto max-w-md border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 py-6 text-center text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+                <div>สมมติให้ $\\sim q$ (เป็นจริง)</div>
+                <div class="text-xl leading-none font-bold text-slate-500 dark:text-slate-400">⋮</div>
+                <div>ดังนั้นจึงสรุปได้ว่า $\\sim p$ (เป็นจริง)</div>
+              </div>
+              <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-1.5">
+                <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                  Ex. เมื่อ $a$ เป็นจำนวนเต็ม จงพิสูจน์ว่า ถ้า $a^2 + 3$ เป็นจำนวนคู่ แล้ว $a$ เป็นจำนวนคี่
+                </div>
+                <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100">
+                  <div><span class="italic font-semibold">Proof.</span> &nbsp; พิสูจน์ข้อความแย้งสลับที่: ถ้า $a$ เป็นจำนวนคู่ แล้ว $a^2 + 3$ เป็นจำนวนคี่</div>
+                  <div class="pl-4">ให้ $a \\in \\mathbb{Z}$ สมมติให้ $a$ เป็นจำนวนคู่</div>
+                  <div class="pl-4">ดังนั้นจะมี $n \\in \\mathbb{Z}$ ซึ่ง $a = 2n$</div>
+                  <div class="pl-4">จะได้ว่า &nbsp; $a^2 + 3 = (2n)^2 + 3 = 4n^2 + 3 = 4n^2 + 2 + 1 = 2(2n^2 + 1) + 1$</div>
+                  <div class="pl-4">ให้ $m = 2n^2 + 1 \\in \\mathbb{Z}$ จะได้ว่า $a^2 + 3 = 2m + 1$ ซึ่งเป็นจำนวนคี่</div>
+                  <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้น ถ้า $a^2 + 3$ เป็นจำนวนคู่ แล้ว $a$ เป็นจำนวนคี่ เป็นจริง $\\blacksquare$</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1.3 Contradiction -->
+            <div class="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <h4 class="font-heading font-bold text-base text-slate-800 dark:text-slate-100">1.3 การพิสูจน์โดยความขัดแย้งกัน (proof by contradiction)</h4>
+              <div class="mx-auto max-w-md border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 py-6 text-center text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+                <div>สมมติให้ $p$ และ $\\sim q$ (เป็นจริง)</div>
+                <div class="text-slate-600 dark:text-slate-300">ระหว่างทางการพิสูจน์เจอข้อขัดแย้ง</div>
+                <div>จึงสรุปได้ว่า ข้อความ $p \\Rightarrow q$ เป็นจริง</div>
+              </div>
+              <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-1.5">
+                <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                  Ex. จงพิสูจน์ว่า $\\sqrt{2}$ เป็นจำนวนอตรรกยะ
+                </div>
+                <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100">
+                  <div><span class="italic font-semibold">Proof.</span> &nbsp; สมมติให้ $\\sqrt{2}$ เป็นจำนวนตรรกยะ</div>
+                  <div class="pl-4">จะมี $b, c \\in \\mathbb{Z}$ โดย $c \\ne 0$ และ $\\gcd(b, c) = 1$ ซึ่ง $\\sqrt{2} = \\dfrac{b}{c}$</div>
+                  <div class="pl-4">จะได้ว่า &nbsp; $b^2 = 2c^2$ &nbsp; แสดงว่า $b^2$ เป็นคู่ ดังนั้น $b$ เป็นคู่</div>
+                  <div class="pl-4">ให้ $b = 2k$ ($k \\in \\mathbb{Z}$) แทนกลับได้ $4k^2 = 2c^2 \\Rightarrow c^2 = 2k^2$ แสดงว่า $c$ เป็นคู่</div>
+                  <div class="pl-4 text-rose-700 dark:text-rose-300 font-semibold">เกิดข้อขัดแย้ง: $2$ หารทั้ง $b$ และ $c$ ลงตัว ขัดแย้งกับ $\\gcd(b, c) = 1$</div>
+                  <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">จึงสรุปได้ว่า $\\sqrt{2}$ เป็นจำนวนอตรรกยะ เป็นจริง $\\blacksquare$</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. การพิสูจน์ข้อความ p ⇔ q -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">2. การพิสูจน์ข้อความ $p \\Leftrightarrow q$</h3>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              เนื่องจาก $p \\Leftrightarrow q \\equiv (p \\Rightarrow q) \\land (q \\Rightarrow p)$ จึงต้องพิสูจน์ทั้ง <strong>ขาไป</strong> และ <strong>ขากลับ</strong> เป็น 2 ส่วนคือ
+            </p>
+
+            <div class="mx-auto max-w-md border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-8 py-6 text-slate-900 dark:text-slate-100 shadow-sm space-y-2.5 text-sm sm:text-base">
+              <div><span class="font-semibold mr-3">i.</span> พิสูจน์ข้อความ $p \\Rightarrow q$ &nbsp;<span class="text-xs text-slate-500 dark:text-slate-400">(ขาไป)</span></div>
+              <div><span class="font-semibold mr-2">ii.</span> พิสูจน์ข้อความ $q \\Rightarrow p$ &nbsp;<span class="text-xs text-slate-500 dark:text-slate-400">(ขากลับ)</span></div>
+            </div>
+
+            <!-- Worked Example: 3m even ⇔ m even -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                Ex. จงพิสูจน์ว่า $3m$ เป็นจำนวนเต็มคู่ ก็ต่อเมื่อ $m$ เป็นจำนวนเต็มคู่
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="pl-3 border-l-2 border-emerald-500 space-y-1 text-slate-800 dark:text-slate-100 text-sm">
+                  <div class="font-heading font-semibold text-emerald-800 dark:text-emerald-300">i. ขาไป ($p \\Rightarrow q$): ใช้แย้งสลับที่</div>
+                  <div>พิสูจน์: ถ้า $m$ เป็นคี่ แล้ว $3m$ เป็นคี่</div>
+                  <div>สมมติ $m = 2n + 1$ ($n \\in \\mathbb{Z}$)</div>
+                  <div>จะได้ $3m = 3(2n + 1) = 6n + 3 = 2(3n + 1) + 1$</div>
+                  <div>ให้ $k = 3n + 1 \\in \\mathbb{Z}$ จะได้ $3m = 2k + 1$ (เป็นคี่)</div>
+                  <div class="font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้น $p \\Rightarrow q$ เป็นจริง</div>
+                </div>
+                <div class="pl-3 border-l-2 border-sky-500 space-y-1 text-slate-800 dark:text-slate-100 text-sm">
+                  <div class="font-heading font-semibold text-sky-800 dark:text-sky-300">ii. ขากลับ ($q \\Rightarrow p$): ใช้วิธีตรง</div>
+                  <div>สมมติ $m$ เป็นจำนวนเต็มคู่</div>
+                  <div>จะมี $n \\in \\mathbb{Z}$ ซึ่ง $m = 2n$</div>
+                  <div>จะได้ $3m = 3(2n) = 6n = 2(3n)$</div>
+                  <div>ให้ $k = 3n \\in \\mathbb{Z}$ จะได้ $3m = 2k$ (เป็นคู่)</div>
+                  <div class="font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้น $q \\Rightarrow p$ เป็นจริง</div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-700 font-heading font-bold text-navy-900 dark:text-sky-300 text-sm">
+                ∴ $3m$ เป็นจำนวนเต็มคู่ ก็ต่อเมื่อ $m$ เป็นจำนวนเต็มคู่ เป็นจริง $\\blacksquare$
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. การพิสูจน์โดยการแบ่งกรณี (p ∨ q) ⇒ r -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">3. การพิสูจน์โดยการแบ่งกรณี $(p \\lor q) \\Rightarrow r$</h3>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              เนื่องจาก $(p \\lor q) \\Rightarrow r \\equiv (p \\Rightarrow r) \\land (q \\Rightarrow r)$ จึงต้องพิสูจน์ทั้ง $p \\Rightarrow r$ และ $q \\Rightarrow r$ เป็นจริง
+            </p>
+
+            <div class="mx-auto max-w-2xl border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 sm:px-8 py-6 text-slate-900 dark:text-slate-100 shadow-sm space-y-2 text-sm sm:text-base">
+              <div class="font-heading font-bold text-base sm:text-lg mb-3">
+                โครงร่างพิสูจน์สำหรับข้อความ $(P \\lor Q) \\Rightarrow R$ (proof by cases)
+              </div>
+              <div><span class="italic font-semibold mr-2">Proof.</span> <strong>กรณี $P$ เป็นจริง</strong></div>
+              <div class="pl-6 text-lg leading-tight font-bold text-slate-500 dark:text-slate-400">⋮</div>
+              <div>ดังนั้น $R$ ย่อมเป็นจริง</div>
+              <div class="pt-2"><strong>กรณี $Q$ เป็นจริง</strong></div>
+              <div class="pl-6 text-lg leading-tight font-bold text-slate-500 dark:text-slate-400">⋮</div>
+              <div>ดังนั้น $R$ ย่อมเป็นจริง</div>
+              <div class="pt-2 font-semibold">เพราะฉะนั้น $(P \\lor Q) \\Rightarrow R$ เป็นจริง</div>
+            </div>
+
+            <!-- Worked Example: x²-x is even -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                Ex. จงพิสูจน์ว่า ถ้า $x$ เป็นจำนวนเต็ม แล้ว $x^2 - x$ จะต้องเป็นจำนวนคู่
+              </div>
+              <div class="pl-3 space-y-1.5 text-slate-800 dark:text-slate-100 text-sm">
+                <div><span class="italic font-semibold">Proof.</span> &nbsp; จำนวนเต็ม $x$ แบ่งได้ 2 กรณี คือ <strong>$x$ เป็นคู่</strong> หรือ <strong>$x$ เป็นคี่</strong></div>
+                <div class="pl-4">• <strong>กรณี $x$ เป็นจำนวนคู่:</strong> ให้ $x = 2k$ ($k \\in \\mathbb{Z}$) จะได้ $x^2 - x = (2k)^2 - 2k = 4k^2 - 2k = 2(2k^2 - k)$ เนื่องจาก $2k^2 - k \\in \\mathbb{Z}$ ดังนั้น $x^2 - x$ เป็นคู่</div>
+                <div class="pl-4">• <strong>กรณี $x$ เป็นจำนวนคี่:</strong> ให้ $x = 2k + 1$ ($k \\in \\mathbb{Z}$) จะได้ $x^2 - x = (4k^2 + 4k + 1) - (2k + 1) = 4k^2 + 2k = 2(2k^2 + k)$ เนื่องจาก $2k^2 + k \\in \\mathbb{Z}$ ดังนั้น $x^2 - x$ เป็นคู่</div>
+                <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">เพราะฉะนั้น ถ้า $x$ เป็นจำนวนเต็ม แล้ว $x^2 - x$ เป็นจำนวนคู่ เป็นจริง $\\blacksquare$</div>
+              </div>
+            </div>
+
+            <!-- Homework 2 Problem 3 -->
+            <div class="p-4 sm:p-5 rounded-xl bg-sky-50/60 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-sm sm:text-base leading-relaxed space-y-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                การบ้าน 2 ข้อ 3: ถ้า $x \\in \\mathbb{R}$ สอดคล้องอสมการ $x^2 - 4x + 3 > 0$ แล้ว $x < 1$ หรือ $x > 3$
+              </div>
+              <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100 text-sm">
+                <div>ให้ $x \\in \\mathbb{R}$ ใดๆ ซึ่ง $x^2 - 4x + 3 > 0$ แยกตัวประกอบจะได้ $(x - 3)(x - 1) > 0$</div>
+                <div class="pl-4">• <strong>กรณี 1 (ลบ × ลบ):</strong> $x - 3 < 0$ และ $x - 1 < 0 \\Rightarrow x < 3$ และ $x < 1$ อินเตอร์เซกได้ <strong>$x < 1$</strong></div>
+                <div class="pl-4">• <strong>กรณี 2 (บวก × บวก):</strong> $x - 3 > 0$ และ $x - 1 > 0 \\Rightarrow x > 3$ และ $x > 1$ อินเตอร์เซกได้ <strong>$x > 3$</strong></div>
+                <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">∴ ถ้า $x \\in \\mathbb{R}$ ซึ่ง $x^2 - 4x + 3 > 0$ แล้ว $x < 1$ หรือ $x > 3$ เป็นจริง $\\blacksquare$</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. การพิสูจน์ข้อความ p ∨ q -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">4. การพิสูจน์ข้อความ $p \\lor q$</h3>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              เนื่องจาก $p \\lor q \\equiv (\\sim p) \\Rightarrow q$ จึงมักเริ่มด้วยการสมมติ $\\sim p$ เป็นจริง
+            </p>
+
+            <div class="mx-auto max-w-md border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 py-6 text-center text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+              <div>สมมติให้ $\\sim p$ (เป็นจริง)</div>
+              <div class="text-xl leading-none font-bold text-slate-500 dark:text-slate-400">⋮</div>
+              <div>ดังนั้นจึงสรุปได้ว่า $q$ (เป็นจริง)</div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-1.5">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                Ex. จงพิสูจน์ว่า ผลคูณของจำนวนเต็มสองจำนวนเป็นจำนวนคี่ หรือ จำนวนใดจำนวนหนึ่งในสองจำนวนนี้เป็นจำนวนคู่
+              </div>
+              <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100 text-sm">
+                <div><span class="italic font-semibold">Proof.</span> &nbsp; ให้ $a, b \\in \\mathbb{Z}$ สมมติให้ผลคูณ $ab$ <strong>ไม่เป็นจำนวนคี่</strong> (นั่นคือ $ab$ เป็นจำนวนคู่)</div>
+                <div class="pl-4">สมมติต่อว่าทั้ง $a$ และ $b$ เป็นคี่ จะได้ $a = 2k+1, b = 2m+1$ ทำให้ $ab = 2(2km+k+m)+1$ เป็นคี่ ซึ่งขัดแย้ง</div>
+                <div class="pl-4 font-semibold text-emerald-700 dark:text-emerald-400">ดังนั้น $a$ หรือ $b$ อย่างน้อยหนึ่งจำนวนต้องเป็นจำนวนคู่ $\\blacksquare$</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. การพิสูจน์ข้อความซึ่งเป็นไปได้อย่างเดียว (∃! x ∈ D, p(x)) -->
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">6. การพิสูจน์ข้อความซึ่งเป็นไปได้อย่างเดียว ($\\exists! x \\in D,\\; p(x)$)</h3>
+
+            <div class="text-sm sm:text-base text-slate-700 dark:text-slate-200 space-y-1.5 leading-relaxed">
+              <p>ให้ $p(x)$ เป็น predicate บนโดเมน $D$ หากข้อความเป็นจริง หมายความว่า</p>
+              <ol class="list-decimal list-inside pl-2 space-y-1">
+                <li>มี $a \\in D$ ที่ทำให้ $p(a)$ เป็นจริง <strong>(Existence)</strong></li>
+                <li>ถ้า $a_1, a_2 \\in D$ ทำให้ $p(a_1)$ และ $p(a_2)$ เป็นจริง แล้ว $a_1 = a_2$ <strong>(Uniqueness)</strong></li>
+              </ol>
+            </div>
+
+            <!-- Main Box for ∃! -->
+            <div class="mx-auto max-w-2xl border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 sm:px-8 py-6 text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+              <div class="font-heading font-bold text-base sm:text-lg mb-2">
+                โครงร่างพิสูจน์สำหรับข้อความ $\\exists! x \\in D,\\; p(x)$
+              </div>
+              <div>
+                <span class="italic font-semibold mr-2">Proof.</span>
+                <strong>1.</strong> เลือก $a \\in D$ ที่ทำให้ได้ $p(a)$ เป็นจริง
+              </div>
+              <div class="pl-0 sm:pl-12 space-y-1.5">
+                <div><strong>2.</strong> ให้ $x_1$ และ $x_2$ เป็นสมาชิกใดๆ ใน $D$ ที่ทำให้ $P(x_1)$ และ $P(x_2)$ เป็นจริง</div>
+                <div class="pl-6 text-lg leading-tight font-bold text-slate-500 dark:text-slate-400">⋮</div>
+                <div>ดังนั้น $x_1 = x_2$</div>
+                <div class="font-semibold text-slate-600 dark:text-slate-400 py-1">หรือ</div>
+                <div><strong>2.'</strong> ให้ $x$ เป็นสมาชิกใดๆ ใน $D$ ที่ทำให้ $P(x)$ เป็นจริง</div>
+                <div class="pl-6 text-lg leading-tight font-bold text-slate-500 dark:text-slate-400">⋮</div>
+                <div>ดังนั้น $x = a$</div>
+              </div>
+            </div>
+
+            <!-- Worked Example: 1·a = a -->
+            <div class="p-4 sm:p-5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm sm:text-base leading-relaxed space-y-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300 text-sm sm:text-base">
+                Ex. ให้ $a$ เป็นจำนวนจริงที่ไม่ใช่ $0$ จงพิสูจน์ว่า มี $1$ เป็นจำนวนเต็มตัวเดียวเท่านั้นที่ $1 \\cdot a = a$
+              </div>
+              <div class="pl-3 space-y-1 text-slate-800 dark:text-slate-100 text-sm">
+                <div><strong>1. (Existence):</strong> เลือก $x = 1 \\in \\mathbb{Z}$ ซึ่งเห็นได้ชัดว่า $1 \\cdot a = a$ ด้วยสมบัติการคูณในจำนวนจริง</div>
+                <div><strong>2.' (Uniqueness):</strong> สมมติให้ $x \\in \\mathbb{Z}$ ใดๆ ที่ทำให้ $x \\cdot a = a$ เนื่องจาก $a \\ne 0$ หารด้วย $a$ ทั้งสองข้างจะได้ $x = 1$</div>
+                <div class="font-semibold text-emerald-700 dark:text-emerald-400">∴ มี $1 \\in \\mathbb{Z}$ เพียงตัวเดียวเท่านั้นที่ $1 \\cdot a = a$ $\\blacksquare$</div>
+              </div>
+            </div>
+
+            <!-- Negation Box for ∃! -->
+            <div class="pt-2 space-y-3">
+              <div class="mx-auto max-w-2xl border-2 border-navy-900 dark:border-sky-400 bg-white dark:bg-slate-950 px-6 sm:px-8 py-6 text-slate-900 dark:text-slate-100 shadow-sm space-y-3 text-sm sm:text-base">
+                <div class="font-heading font-bold text-base sm:text-lg mb-2">
+                  การค้านข้อความ $\\exists! x \\in D,\\; p(x)$
+                </div>
+                <div>
+                  <span class="italic font-semibold mr-2">Proof.</span>
+                  <strong>1.</strong> เลือก $a_1, a_2 \\in D$ ซึ่ง $a_1 \\ne a_2$ ที่ทำให้ $p(a_1)$ และ $p(a_2)$ เป็นจริง
+                </div>
+                <div class="pl-0 sm:pl-12 font-semibold text-slate-600 dark:text-slate-400">หรือ</div>
+                <div class="pl-0 sm:pl-12 space-y-1">
+                  <div><strong>1.'</strong> แสดงว่าไม่มี $x$ ที่เป็นสมาชิกของ $D$ ใดที่สอดคล้อง $p(x)$</div>
+                  <div class="pl-5">นั่นคือ พิสูจน์ว่าข้อความ ‘$\\forall x \\in D,\\; \\neg p(x)$’ เป็นจริง</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderCh3() {
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="rounded-3xl bg-gradient-to-br from-emerald-900 to-teal-700 text-white p-6 flex flex-wrap items-center justify-between gap-4 shadow-md">
+            <div>
+              <div class="text-xs font-semibold text-emerald-200 mb-1">บทที่ 3 (ออกข้อสอบ ข้อ 5 รวม 7 คะแนน)</div>
+              <h2 class="font-heading text-2xl font-bold">🔢 อุปนัยเชิงคณิตศาสตร์ (Induction)</h2>
+            </div>
+            ${doneBtnHTML('ch3')}
+          </div>
+
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+            <h3 class="font-heading font-bold text-lg text-navy-900 dark:text-sky-300">หลักโดมิโน & 3 ขั้นตอนมาตรฐาน (PMI)</h3>
+            <div class="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border-l-4 border-blue-600 text-sm space-y-1.5">
+              <p><strong>1. Basis Step (ขั้นฐาน):</strong> แทน $n = 1$ (หรือ $n_0$) แสดงว่าข้างซ้าย $=$ ข้างขวา → $p(1)$ จริง (ผลักโดมิโนตัวแรก)</p>
+              <p><strong>2. Induction Step (ขั้นอุปนัย):</strong> สมมติ $p(k)$ จริง (สมมติฐานอุปนัย) แล้วจัดรูปแสดงว่า $p(k+1)$ จริง</p>
+              <p><strong>3. สรุป:</strong> โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $p(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n$</p>
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 text-sm">
+              <strong>💡 วิธีใช้ตัวอย่างด้านล่าง:</strong> ตัวอย่างทั้ง 6 ข้อนี้เขียนแบบ <strong>Full Worked Proof (เต็มรูปแบบ)</strong> เพื่อให้นำโครงสร้าง การอ้างอิง และการจัดรูปทุกบรรทัดไปเขียนตอบในห้องสอบได้คะแนนเต็มครับ
+            </div>
+          </section>
+          <section class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-7 border border-slate-200 dark:border-slate-800 space-y-5">
+            <h3 class="font-heading font-bold text-lg sm:text-xl text-navy-900 dark:text-sky-300">1. โครงร่างพิสูจน์ $p \\Rightarrow q$ และ $p \\Leftrightarrow q$</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 items-stretch">
+
+              <!-- Card 1: Direct Proof -->
+              <div class="flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-blue-50/70 dark:bg-blue-950/35 border border-blue-200/80 dark:border-blue-800/80 border-l-4 border-l-blue-600 shadow-sm space-y-4">
+                <div class="space-y-4">
+                  <div class="space-y-1">
+                    <div class="font-heading font-bold text-base text-blue-900 dark:text-blue-200">Direct Proof (วิธีตรง)</div>
+                    <p class="text-xs leading-relaxed text-blue-700/90 dark:text-blue-300/90">ใช้เมื่อโจทย์เชื่อมโยงจากหน้าไปหลังได้ตรง ๆ</p>
+                  </div>
+                  <ol class="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-blue-600/15 dark:bg-blue-500/25 text-blue-800 dark:text-blue-200 font-heading font-bold text-xs flex items-center justify-center">1</span>
+                      <span>สมมติให้ $p$ เป็นจริง</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-blue-600/15 dark:bg-blue-500/25 text-blue-800 dark:text-blue-200 font-heading font-bold text-xs flex items-center justify-center">2</span>
+                      <span>จัดรูป / ใช้บทนิยาม</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-blue-600/15 dark:bg-blue-500/25 text-blue-800 dark:text-blue-200 font-heading font-bold text-xs flex items-center justify-center">3</span>
+                      <span>สรุปให้ได้ว่า $q$ เป็นจริง</span>
+                    </li>
+                  </ol>
+                </div>
+                <div class="pt-3 border-t border-blue-200/70 dark:border-blue-800/70 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong class="text-blue-800 dark:text-blue-300">ตัวอย่าง:</strong> ถ้า $a$ เป็นจำนวนคี่ แล้ว $a^2$ เป็นจำนวนคี่
+                </div>
+              </div>
+
+              <!-- Card 2: Contraposition -->
+              <div class="flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-rose-50/70 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-800/80 border-l-4 border-l-rose-500 shadow-sm space-y-4">
+                <div class="space-y-4">
+                  <div class="space-y-1">
+                    <div class="font-heading font-bold text-base text-rose-900 dark:text-rose-200">Contraposition (แย้งสลับที่) ★</div>
+                    <p class="text-xs leading-relaxed text-rose-700/90 dark:text-rose-300/90">ใช้บ่อยมาก! โดยเฉพาะโจทย์หารลงตัว / กำลังสอง</p>
+                  </div>
+                  <ol class="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-rose-500/15 dark:bg-rose-500/25 text-rose-800 dark:text-rose-200 font-heading font-bold text-xs flex items-center justify-center">1</span>
+                      <span>สมมติให้ <span class="whitespace-nowrap">$\\sim q$</span> เป็นจริง</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-rose-500/15 dark:bg-rose-500/25 text-rose-800 dark:text-rose-200 font-heading font-bold text-xs flex items-center justify-center">2</span>
+                      <span>จัดรูป / แบ่งกรณี (เช่น เศษ 1, 2)</span>
+                    </li>
+                    <li class="flex items-start gap-2.5">
+                      <span class="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-rose-500/15 dark:bg-rose-500/25 text-rose-800 dark:text-rose-200 font-heading font-bold text-xs flex items-center justify-center">3</span>
+                      <span>สรุปให้ได้ว่า <span class="whitespace-nowrap">$\\sim p$</span> เป็นจริง</span>
+                    </li>
+                  </ol>
+                </div>
+                <div class="pt-3 border-t border-rose-200/70 dark:border-rose-800/70 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong class="text-rose-800 dark:text-rose-300">ตัวอย่าง:</strong> ถ้า $a^2$ หารด้วย $3$ ลงตัว แล้ว $a$ หารด้วย $3$ ลงตัว
+                </div>
+              </div>
+
+              <!-- Card 3: Biconditional -->
+              <div class="flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200/80 dark:border-emerald-800/80 border-l-4 border-l-emerald-500 shadow-sm space-y-4">
+                <div class="space-y-4">
+                  <div class="space-y-1">
+                    <div class="font-heading font-bold text-base text-emerald-900 dark:text-emerald-200">พิสูจน์ <span class="whitespace-nowrap">$p \\Leftrightarrow q$</span> (ก็ต่อเมื่อ)</div>
+                    <p class="text-xs leading-relaxed text-emerald-700/90 dark:text-emerald-300/90">ต้องแยกพิสูจน์เป็น <strong>2 ขา</strong> เสมอ</p>
+                  </div>
+                  <div class="space-y-2.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                    <div class="p-3 rounded-xl bg-white/85 dark:bg-slate-900/80 border border-emerald-200/80 dark:border-emerald-800/80">
+                      <div class="font-heading font-semibold text-xs text-emerald-800 dark:text-emerald-300 mb-0.5">• ขาไป <span class="whitespace-nowrap">($\\Rightarrow$)</span></div>
+                      <div>สมมติ $p$ จริง → แสดงว่า $q$ จริง</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-white/85 dark:bg-slate-900/80 border border-emerald-200/80 dark:border-emerald-800/80">
+                      <div class="font-heading font-semibold text-xs text-emerald-800 dark:text-emerald-300 mb-0.5">• ขากลับ <span class="whitespace-nowrap">($\\Leftarrow$)</span></div>
+                      <div>สมมติ $q$ จริง → แสดงว่า $p$ จริง</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="pt-3 border-t border-emerald-200/70 dark:border-emerald-800/70 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong class="text-emerald-800 dark:text-emerald-300">สรุปจบ:</strong> <span class="whitespace-nowrap">∴ $p \\Leftrightarrow q$ เป็นจริง</span>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+
+          <!-- Full Worked Proof Examples (6 Examples) -->
+          <div class="space-y-5">
+
+            <!-- Example 1 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ตัวอย่างที่ 1</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">อนุกรมผลบวก</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$1 + 2 + 3 + \\dots + n = \\frac{n(n+1)}{2}$$ สำหรับทุกจำนวนนับ $n$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n$ ให้ $P(n)$ แทนข้อความ $$1 + 2 + 3 + \\dots + n = \\frac{n(n+1)}{2}$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 1$</div>
+                  <p>ข้างซ้าย $= 1$</p>
+                  <p>ข้างขวา $= \\frac{1(1+1)}{2} = \\frac{2}{2} = 1$</p>
+                  <p>เนื่องจากข้างซ้ายเท่ากับข้างขวา ดังนั้น $P(1)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k$ ใดๆ นั่นคือ (สมมติฐานอุปนัย)</p>
+                  <div class="text-center py-0.5">$$1 + 2 + 3 + \\dots + k = \\frac{k(k+1)}{2}$$</div>
+                  <p><strong>เป้าหมายที่ต้องการพิสูจน์:</strong> $P(k+1)$ เป็นจริง นั่นคือ</p>
+                  <div class="text-center py-0.5">$$1 + 2 + 3 + \\dots + k + (k+1) = \\frac{(k+1)(k+2)}{2}$$</div>
+                  <p>พิจารณาข้างซ้ายของ $P(k+1)$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    1 + 2 + 3 + \\dots + k + (k+1) &= (1 + 2 + 3 + \\dots + k) + (k+1) \\\\
+                    &= \\frac{k(k+1)}{2} + (k+1) && \\text{(จากสมมติฐานอุปนัย)} \\\\
+                    &= \\frac{k(k+1)}{2} + \\frac{2(k+1)}{2} && \\text{(ทำตัวส่วนให้เท่ากัน)} \\\\
+                    &= \\frac{k(k+1) + 2(k+1)}{2} \\\\
+                    &= \\frac{(k+1)(k+2)}{2} && \\text{(ดึงตัวร่วม $(k+1)$)}
+                    \\end{aligned}$$
+                  </div>
+                  <p>จะเห็นว่าข้างซ้ายเท่ากับข้างขวาของ $P(k+1)$ ดังนั้น $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $P(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+            <!-- Example 2 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ตัวอย่างที่ 2</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">อนุกรมเลขคี่</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$1 + 3 + 5 + \\dots + (2n - 1) = n^2$$ สำหรับทุกจำนวนนับ $n$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n$ ให้ $P(n)$ แทนข้อความ $$1 + 3 + 5 + \\dots + (2n - 1) = n^2$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 1$</div>
+                  <p>ข้างซ้าย $= 2(1) - 1 = 1$</p>
+                  <p>ข้างขวา $= 1^2 = 1$</p>
+                  <p>เนื่องจากข้างซ้ายเท่ากับข้างขวา ดังนั้น $P(1)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k$ ใดๆ นั่นคือ</p>
+                  <div class="text-center py-0.5">$$1 + 3 + 5 + \\dots + (2k - 1) = k^2$$</div>
+                  <p><strong>เป้าหมาย:</strong> แสดงว่า $P(k+1)$ เป็นจริง นั่นคือ $1 + 3 + 5 + \\dots + (2k-1) + [2(k+1)-1] = (k+1)^2$</p>
+                  <p>พิจารณาข้างซ้ายของ $P(k+1)$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    1 + 3 + 5 + \\dots + (2k-1) + [2(k+1)-1] &= [1 + 3 + 5 + \\dots + (2k-1)] + (2k + 2 - 1) \\\\
+                    &= k^2 + (2k + 1) && \\text{(จากสมมติฐานอุปนัย)} \\\\
+                    &= k^2 + 2k + 1 \\\\
+                    &= (k + 1)^2 && \\text{(แยกตัวประกอบกำลังสองสมบูรณ์)}
+                    \\end{aligned}$$
+                  </div>
+                  <p>ดังนั้น $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $P(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+            <!-- Example 3 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-rose-300 dark:border-rose-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">ตัวอย่างที่ 3 ★ เหมือนแนวข้อสอบ!</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">อนุกรมเรขาคณิต</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$2(3 + 3^2 + 3^3 + \\dots + 3^n) = 3^{n+1} - 3$$ สำหรับทุกจำนวนนับ $n$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n$ ให้ $P(n)$ แทนข้อความ $$2(3 + 3^2 + 3^3 + \\dots + 3^n) = 3^{n+1} - 3$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 1$</div>
+                  <p>ข้างซ้าย $= 2(3^1) = 2(3) = 6$</p>
+                  <p>ข้างขวา $= 3^{1+1} - 3 = 3^2 - 3 = 9 - 3 = 6$</p>
+                  <p>เนื่องจากข้างซ้ายเท่ากับข้างขวา ดังนั้น $P(1)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k$ ใดๆ นั่นคือ</p>
+                  <div class="text-center py-0.5">$$2(3 + 3^2 + 3^3 + \\dots + 3^k) = 3^{k+1} - 3$$</div>
+                  <p><strong>เป้าหมาย:</strong> แสดงว่า $P(k+1)$ เป็นจริง นั่นคือ $2(3 + 3^2 + \\dots + 3^k + 3^{k+1}) = 3^{(k+1)+1} - 3 = 3^{k+2} - 3$</p>
+                  <p>พิจารณาข้างซ้ายของ $P(k+1)$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    2(3 + 3^2 + \\dots + 3^k + 3^{k+1}) &= 2(3 + 3^2 + \\dots + 3^k) + 2 \\cdot 3^{k+1} && \\text{(กระจายเลข $2$ เข้าวงเล็บ)} \\\\
+                    &= (3^{k+1} - 3) + 2 \\cdot 3^{k+1} && \\text{(จากสมมติฐานอุปนัย)} \\\\
+                    &= (1 \\cdot 3^{k+1} + 2 \\cdot 3^{k+1}) - 3 && \\text{(จัดกลุ่มพจน์ที่มี $3^{k+1}$)} \\\\
+                    &= (1 + 2) \\cdot 3^{k+1} - 3 && \\text{(ดึงตัวร่วม $3^{k+1}$)} \\\\
+                    &= 3^1 \\cdot 3^{k+1} - 3 \\\\
+                    &= 3^{k+2} - 3 && \\text{(สมบัติเลขยกกำลัง)}
+                    \\end{aligned}$$
+                  </div>
+                  <p>ดังนั้น $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $P(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+            <!-- Example 4 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ตัวอย่างที่ 4</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">ผลคูณแฟกทอเรียล</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$(2)(6)(10)\\dots(4n - 2) = \\frac{(2n)!}{n!}$$ สำหรับทุกจำนวนนับ $n$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n$ ให้ $P(n)$ แทนข้อความ $$(2)(6)(10)\\dots(4n - 2) = \\frac{(2n)!}{n!}$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 1$</div>
+                  <p>ข้างซ้าย $= 4(1) - 2 = 2$</p>
+                  <p>ข้างขวา $= \\frac{(2\\cdot 1)!}{1!} = \\frac{2!}{1!} = \\frac{2}{1} = 2$</p>
+                  <p>เนื่องจากข้างซ้ายเท่ากับข้างขวา ดังนั้น $P(1)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k$ ใดๆ นั่นคือ $(2)(6)(10)\\dots(4k - 2) = \\frac{(2k)!}{k!}$</p>
+                  <p><strong>เป้าหมาย:</strong> แสดงว่า $P(k+1)$ เป็นจริง นั่นคือ $(2)(6)(10)\\dots(4k-2)(4(k+1)-2) = \\frac{(2k+2)!}{(k+1)!}$</p>
+                  <p>พิจารณาข้างซ้ายของ $P(k+1)$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    (2)(6)(10)\\dots(4k-2)(4(k+1)-2) &= \\left[(2)(6)(10)\\dots(4k-2)\\right] \\cdot (4k + 2) \\\\
+                    &= \\frac{(2k)!}{k!} \\cdot (4k + 2) && \\text{(จากสมมติฐานอุปนัย)} \\\\
+                    &= \\frac{(2k)!}{k!} \\cdot 2(2k + 1) && \\text{(ดึงตัวร่วม $2$)} \\\\
+                    &= \\frac{(2k)! \\cdot 2(2k + 1) \\cdot (k + 1)}{k! \\cdot (k + 1)} && \\text{(คูณทั้งเศษและส่วนด้วย $(k+1)$)} \\\\
+                    &= \\frac{(2k)! \\cdot (2k + 1) \\cdot (2k + 2)}{(k + 1)!} && \\text{(เนื่องจาก $2(k+1) = 2k+2$)} \\\\
+                    &= \\frac{(2k + 2)!}{(k + 1)!} && \\text{(นิยามแฟกทอเรียล)}
+                    \\end{aligned}$$
+                  </div>
+                  <p>ดังนั้น $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $P(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+            <!-- Example 5 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ตัวอย่างที่ 5</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">อสมการ</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$2^n > 2n$$ สำหรับทุกจำนวนนับ $n \\ge 3$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n \\ge 3$ ให้ $P(n)$ แทนข้อความ $$2^n > 2n$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 3$ (ค่าเริ่มต้นที่โจทย์กำหนด)</div>
+                  <p>ข้างซ้าย $= 2^3 = 8$</p>
+                  <p>ข้างขวา $= 2(3) = 6$</p>
+                  <p>เนื่องจาก $8 > 6$ ดังนั้น $P(3)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k \\ge 3$ ใดๆ นั่นคือ $2^k > 2k$</p>
+                  <p><strong>เป้าหมาย:</strong> แสดงว่า $P(k+1)$ เป็นจริง นั่นคือ $2^{k+1} > 2(k+1) = 2k + 2$</p>
+                  <p>พิจารณาข้างซ้ายของ $P(k+1)$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    2^{k+1} &= 2 \\cdot 2^k \\\\
+                    &> 2 \\cdot (2k) && \\text{(จากสมมติฐานอุปนัย $2^k > 2k$)} \\\\
+                    &= 2k + 2k \\\\
+                    &> 2k + 2 && \\text{(เนื่องจาก $k \\ge 3 > 1$ ทำให้ $2k > 2$)} \\\\
+                    &= 2(k + 1)
+                    \\end{aligned}$$
+                  </div>
+                  <p>ดังนั้น $2^{k+1} > 2(k+1)$ นั่นคือ $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $P(n)$ เป็นจริงสำหรับทุกจำนวนนับ $n \\ge 3$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+            <!-- Example 6 -->
+            <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">ตัวอย่างที่ 6</span>
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">การหารลงตัว</span>
+              </div>
+              <p class="font-heading font-semibold text-base text-slate-800 dark:text-slate-100">
+                จงพิสูจน์ว่า $$4 \\mid (5^n - 1)$$ สำหรับทุกจำนวนนับ $n \\in \\mathbb{N}$
+              </p>
+              <div class="p-4 sm:p-5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-3">
+                <p><strong>พิสูจน์:</strong> สำหรับแต่ละจำนวนนับ $n$ ให้ $P(n)$ แทนข้อความ $$4 \\mid (5^n - 1)$$</p>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-1.5">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">1. ขั้นฐาน (Basis Step): พิจารณา $n = 1$</div>
+                  <p>$5^1 - 1 = 5 - 1 = 4 = 4(1)$</p>
+                  <p>เนื่องจาก $4 \\mid 4$ ดังนั้น $P(1)$ เป็นจริง</p>
+                </div>
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-emerald-200 dark:border-emerald-800 space-y-2">
+                  <div class="font-bold text-blue-800 dark:text-blue-300">2. ขั้นอุปนัย (Induction Step)</div>
+                  <p>สมมติให้ $P(k)$ เป็นจริง สำหรับจำนวนนับ $k$ ใดๆ นั่นคือ $4 \\mid (5^k - 1)$</p>
+                  <p>โดยบทนิยามการหารลงตัว จะมีจำนวนเต็ม $m \\in \\mathbb{Z}$ ที่ทำให้</p>
+                  <div class="text-center py-0.5">$$5^k - 1 = 4m \\quad \\Longleftrightarrow \\quad 5^k = 4m + 1$$</div>
+                  <p><strong>เป้าหมาย:</strong> แสดงว่า $4 \\mid (5^{k+1} - 1)$</p>
+                  <p>พิจารณา $5^{k+1} - 1$:</p>
+                  <div class="overflow-x-auto">
+                    $$\\begin{aligned}
+                    5^{k+1} - 1 &= 5 \\cdot 5^k - 1 \\\\
+                    &= 5(4m + 1) - 1 && \\text{(แทน $5^k = 4m + 1$ จากสมมติฐานอุปนัย)} \\\\
+                    &= 20m + 5 - 1 && \\text{(กระจายเลข $5$)} \\\\
+                    &= 20m + 4 \\\\
+                    &= 4(5m + 1) && \\text{(ดึงตัวร่วม $4$)}
+                    \\end{aligned}$$
+                  </div>
+                  <p>เนื่องจาก $m \\in \\mathbb{Z}$ จะได้ว่า $5m + 1 \\in \\mathbb{Z}$ ดังนั้น $4 \\mid (5^{k+1} - 1)$ นั่นคือ $P(k+1)$ เป็นจริง</p>
+                </div>
+                <p class="font-semibold text-emerald-900 dark:text-emerald-200">3. สรุป: โดยหลักอุปนัยเชิงคณิตศาสตร์ สรุปได้ว่า $4 \\mid (5^n - 1)$ สำหรับทุกจำนวนนับ $n \\in \\mathbb{N}$ $\\blacksquare$</p>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuiz1() {
+      const q2Correct = q2OriginalItems.filter(it => state.q2Ans[it.id] === it.answer).length;
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <!-- Exam Header & Timer Control -->
+          <div class="rounded-3xl bg-gradient-to-br from-navy-950 via-navy-900 to-sky-700 text-white p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-sky-100 text-xs font-semibold">12% ของคะแนนรวม • 28 คะแนน</span>
+              <h2 class="font-heading text-2xl font-bold mt-1">📝 แนวข้อสอบย่อยครั้งที่ 1</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${state.examMode ? `<span class="font-mono font-bold text-base bg-amber-400 text-navy-950 px-3 py-1.5 rounded-xl" id="timerDisplay">${formatTime(state.timeLeft)}</span>` : ''}
+              <button onclick="toggleExamMode()" class="px-4 py-2 rounded-xl text-xs font-bold transition ${state.examMode ? 'bg-rose-500 hover:bg-rose-600 text-white' : 'bg-amber-400 hover:bg-amber-300 text-navy-950'}">
+                ${state.examMode ? '⏹ ออกจากโหมดสอบ' : '⏱️ โหมดทำข้อสอบจริง (60 นาที)'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Q1 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-heading font-bold text-xs">ข้อ 1</span>
+                <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">4 คะแนน</span>
+              </div>
+              ${doneBtnHTML('q1', 'เข้าใจแล้ว')}
+            </div>
+            <p class="font-medium text-base">จงแสดงว่า $$[q \\Rightarrow (r \\lor \\sim p)] \\equiv [(p \\land q) \\Rightarrow r]$$</p>
+            <div class="exam-hide-target ${state.examMode ? 'exam-hidden' : ''} flex gap-2">
+              <button onclick="toggleAcc('hint-q1')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">💡 คำใบ้</button>
+              <button onclick="toggleAcc('sol-q1')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลยละเอียด</button>
+            </div>
+            <div id="hint-q1" class="accordion-content"><div class="accordion-inner"><div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border-l-4 border-amber-500 text-sm">ใช้ (E12) เปลี่ยน $\\Rightarrow$ เป็น $\\sim A \\lor B$ แล้วใช้ (E5), (E9) จับคู่ $\\sim p \\lor \\sim q$ แล้วดึงนิเสธด้วย (E6)</div></div></div>
+            <div id="sol-q1" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-1.5 overflow-x-auto">
+              <div>$[q \\Rightarrow (r \\lor \\sim p)] \\equiv \\sim q \\lor (r \\lor \\sim p)$ &nbsp;(E12)</div>
+              <div>$\\equiv \\sim q \\lor (\\sim p \\lor r) \\equiv (\\sim p \\lor \\sim q) \\lor r$ &nbsp;(E5, E9)</div>
+              <div>$\\equiv \\sim(p \\land q) \\lor r$ &nbsp;(E6: เดอมอร์แกน)</div>
+              <div>$\\equiv (p \\land q) \\Rightarrow r$ &nbsp;(E12) $\\blacksquare$</div>
+            </div></div></div>
+          </article>
+
+          <!-- Q2 Mini-Quiz -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-heading font-bold text-xs">ข้อ 2</span>
+                <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">3 คะแนน</span>
+                <span class="text-xs font-bold text-slate-500">คะแนน: ${q2Correct}/6</span>
+              </div>
+              ${doneBtnHTML('q2', 'เข้าใจแล้ว')}
+            </div>
+            <div class="space-y-2.5">
+              ${q2OriginalItems.map(it => {
+                const picked = state.q2Ans[it.id];
+                const isRight = picked === it.answer;
+                return `
+                  <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div class="text-sm"><strong>${it.id})</strong> ${it.expr}</div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button onclick="ansQ2('${it.id}', true)" class="px-3 py-1 rounded-lg text-xs font-bold border ${picked===true ? (it.answer?'bg-emerald-600 text-white border-emerald-600':'bg-rose-600 text-white border-rose-600') : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">จริง (T)</button>
+                        <button onclick="ansQ2('${it.id}', false)" class="px-3 py-1 rounded-lg text-xs font-bold border ${picked===false ? (!it.answer?'bg-emerald-600 text-white border-emerald-600':'bg-rose-600 text-white border-rose-600') : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">เท็จ (F)</button>
+                      </div>
+                    </div>
+                    ${picked!==undefined && !state.examMode ? `<div class="text-xs p-2.5 rounded-lg ${isRight?'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200':'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'}">${isRight?'✅ ถูกต้อง! ':'❌ ยังไม่ถูก: '}${it.reason}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </article>
+
+          <!-- Q3 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-heading font-bold text-xs">ข้อ 3</span>
+                <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">7 คะแนน</span>
+              </div>
+              ${doneBtnHTML('q3', 'เข้าใจแล้ว')}
+            </div>
+            <p class="font-medium text-base">ให้ $a \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"$a^2$ หารด้วย $3$ ลงตัว ก็ต่อเมื่อ $a$ หารด้วย $3$ ลงตัว"</strong> (คำใบ้: $a=3k+1$ หรือ $a=3k+2$)</p>
+            <div class="exam-hide-target ${state.examMode ? 'exam-hidden' : ''} flex gap-2">
+              <button onclick="toggleAcc('sol-q3')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลยละเอียด</button>
+            </div>
+            <div id="sol-q3" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-2">
+              <div><strong>ขากลับ ($\\Leftarrow$):</strong> สมมติ $a = 3k$ ($k\\in\\mathbb{Z}$) จะได้ $a^2 = 9k^2 = 3(3k^2)$ ซึ่งหารด้วย 3 ลงตัว</div>
+              <div><strong>ขาไป ($\\Rightarrow$) แย้งสลับที่:</strong> สมมติ $3 \\nmid a$ มี 2 กรณี:<br>
+              1) $a = 3k+1 \\Rightarrow a^2 = 9k^2+6k+1 = 3(3k^2+2k)+1$ (เศษ 1)<br>
+              2) $a = 3k+2 \\Rightarrow a^2 = 9k^2+12k+4 = 3(3k^2+4k+1)+1$ (เศษ 1)<br>
+              ทั้งสองกรณี $3 \\nmid a^2$ สรุปได้ครบทั้งสองขา $\\blacksquare$</div>
+            </div></div></div>
+          </article>
+
+          <!-- Q4 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-heading font-bold text-xs">ข้อ 4</span>
+                <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">7 คะแนน</span>
+              </div>
+              ${doneBtnHTML('q4', 'เข้าใจแล้ว')}
+            </div>
+            <p class="font-medium text-base">ให้ $n \\in \\mathbb{Z}$ จงพิสูจน์ว่า <strong>"ถ้า $n$ เป็นจำนวนคี่ แล้วจะมีจำนวนเต็ม $m$ เพียงจำนวนเดียวเท่านั้นที่ทำให้ $n^2 = 4m + 1$"</strong></p>
+            <div class="exam-hide-target ${state.examMode ? 'exam-hidden' : ''} flex gap-2">
+              <button onclick="toggleAcc('sol-q4')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลยละเอียด</button>
+            </div>
+            <div id="sol-q4" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-1.5">
+              <div><strong>Existence:</strong> ให้ $n = 2k+1$ จะได้ $n^2 = 4k^2+4k+1 = 4(k^2+k)+1$ เลือก $m = k^2+k \\in \\mathbb{Z}$</div>
+              <div><strong>Uniqueness:</strong> สมมติ $n^2 = 4m_1+1$ และ $n^2 = 4m_2+1$ จะได้ $4m_1+1 = 4m_2+1 \\Rightarrow m_1 = m_2$ $\\blacksquare$</div>
+            </div></div></div>
+          </article>
+
+          <!-- Q5 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-navy-900 text-white font-heading font-bold text-xs">ข้อ 5</span>
+                <span class="px-2 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 text-xs font-bold">7 คะแนน</span>
+              </div>
+              ${doneBtnHTML('q5', 'เข้าใจแล้ว')}
+            </div>
+            <p class="font-medium text-base">จงพิสูจน์โดยอุปนัยเชิงคณิตศาสตร์ว่า $$2(3 + 3^2 + 3^3 + \\dots + 3^n) = 3^{n+1} - 3 \\quad \\forall n \\in \\mathbb{N}$$</p>
+            <div class="exam-hide-target ${state.examMode ? 'exam-hidden' : ''} flex gap-2">
+              <button onclick="toggleAcc('sol-q5')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลยละเอียด</button>
+            </div>
+            <div id="sol-q5" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-1.5">
+              <div><strong>Basis ($n=1$):</strong> ซ้าย $= 2(3) = 6$, ขวา $= 3^2 - 3 = 6$ (จริง)</div>
+              <div><strong>Induction:</strong> $2(3+\\dots+3^k+3^{k+1}) = (3^{k+1}-3) + 2\\cdot 3^{k+1} = 3\\cdot 3^{k+1} - 3 = 3^{k+2}-3$ (จริงที่ $k+1$) $\\blacksquare$</div>
+            </div></div></div>
+          </article>
+        </div>
+      `;
+    }
+
+    function renderSimilar() {
+      const s1 = simBank.q1[state.simIdx.q1];
+      const s2 = simBank.q2Sets[state.simIdx.q2];
+      const s3 = simBank.q3[state.simIdx.q3];
+      const s4 = simBank.q4[state.simIdx.q4];
+      const s5 = simBank.q5[state.simIdx.q5];
+
+      return `
+        <div class="space-y-6 animate-fade-up">
+          <div class="rounded-3xl bg-gradient-to-br from-indigo-950 via-navy-900 to-emerald-700 text-white p-6 shadow-md flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-heading text-2xl font-bold flex items-center gap-2">🎲 สุ่มออกข้อสอบคล้ายกัน (Similar Exam Generator)</h2>
+              <p class="text-sm text-sky-100/90 mt-1">สร้างชุดข้อสอบคู่ขนานตามโครงสร้างข้อสอบจริงทั้ง 5 ข้อ สุ่มใหม่ได้ไม่จำกัด พร้อมเฉลยละเอียดทีละขั้น</p>
+            </div>
+            <button onclick="rollAllSimilar()" class="px-5 py-2.5 rounded-xl bg-white text-navy-900 hover:bg-sky-50 font-heading font-bold text-sm shadow transition">
+              🔄 สุ่มชุดข้อสอบใหม่ทั้ง 5 ข้อ
+            </button>
+          </div>
+
+          <!-- Sim Q1 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300">ข้อ 1 (คล้ายกัน) • แสดงความสมมูลของประพจน์</div>
+              <button onclick="rollOne('q1')" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎲 สุ่มข้อนี้ใหม่</button>
+            </div>
+            <div class="text-base font-medium">จงแสดงว่า ${s1.prompt}</div>
+            <div class="flex gap-2">
+              <button onclick="toggleAcc('sim-h1')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">💡 คำใบ้</button>
+              <button onclick="toggleAcc('sim-s1')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลย</button>
+            </div>
+            <div id="sim-h1" class="accordion-content"><div class="accordion-inner"><div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-xs sm:text-sm">${s1.hint}</div></div></div>
+            <div id="sim-s1" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm space-y-1.5"><div class="text-blue-800 dark:text-blue-300 font-semibold mb-1">กฎที่ใช้: ${s1.rules}</div>${s1.steps}</div></div></div>
+          </article>
+
+          <!-- Sim Q2 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300">ข้อ 2 (คล้ายกัน) • ตัวบ่งปริมาณซ้อน (4 ข้อย่อย)</div>
+              <button onclick="rollOne('q2')" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎲 สุ่มชุดนี้ใหม่</button>
+            </div>
+            <div class="space-y-2">
+              ${s2.map((it, idx) => {
+                const key = state.simIdx.q2 + '_' + it.id;
+                const picked = state.simQ2Ans[key];
+                const isRight = picked === it.answer;
+                return `
+                  <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div class="text-sm"><strong>${idx+1})</strong> ${it.expr}</div>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button onclick="ansSimQ2('${key}', true)" class="px-3 py-1 rounded-lg text-xs font-bold border ${picked===true ? (it.answer?'bg-emerald-600 text-white border-emerald-600':'bg-rose-600 text-white border-rose-600') : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">จริง</button>
+                        <button onclick="ansSimQ2('${key}', false)" class="px-3 py-1 rounded-lg text-xs font-bold border ${picked===false ? (!it.answer?'bg-emerald-600 text-white border-emerald-600':'bg-rose-600 text-white border-rose-600') : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700'}">เท็จ</button>
+                      </div>
+                    </div>
+                    ${picked!==undefined ? `<div class="text-xs p-2 rounded-lg ${isRight?'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200':'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200'}">${isRight?'✅ ถูกต้อง! ':'❌ ยังไม่ถูก: '}${it.reason}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </article>
+
+          <!-- Sim Q3 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300">ข้อ 3 (คล้ายกัน) • พิสูจน์ $p \\Leftrightarrow q$ การหารลงตัว</div>
+              <button onclick="rollOne('q3')" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎲 สุ่มข้อนี้ใหม่</button>
+            </div>
+            <div class="text-base font-medium">${s3.prompt}</div>
+            <div class="flex gap-2">
+              <button onclick="toggleAcc('sim-h3')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">💡 คำใบ้</button>
+              <button onclick="toggleAcc('sim-s3')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลย</button>
+            </div>
+            <div id="sim-h3" class="accordion-content"><div class="accordion-inner"><div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-xs sm:text-sm">${s3.hint}</div></div></div>
+            <div id="sim-s3" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm">${s3.sol}</div></div></div>
+          </article>
+
+          <!-- Sim Q4 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300">ข้อ 4 (คล้ายกัน) • พิสูจน์ความเป็นหนึ่งเดียว ($\\exists! m$)</div>
+              <button onclick="rollOne('q4')" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎲 สุ่มข้อนี้ใหม่</button>
+            </div>
+            <div class="text-base font-medium">${s4.prompt}</div>
+            <div class="flex gap-2">
+              <button onclick="toggleAcc('sim-h4')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">💡 คำใบ้</button>
+              <button onclick="toggleAcc('sim-s4')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลย</button>
+            </div>
+            <div id="sim-h4" class="accordion-content"><div class="accordion-inner"><div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-xs sm:text-sm">${s4.hint}</div></div></div>
+            <div id="sim-s4" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm">${s4.sol}</div></div></div>
+          </article>
+
+          <!-- Sim Q5 -->
+          <article class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-heading font-bold text-navy-900 dark:text-sky-300">ข้อ 5 (คล้ายกัน) • อุปนัยเชิงคณิตศาสตร์ (Induction)</div>
+              <button onclick="rollOne('q5')" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">🎲 สุ่มข้อนี้ใหม่</button>
+            </div>
+            <div class="text-base font-medium">จงพิสูจน์โดยอุปนัยเชิงคณิตศาสตร์ว่า ${s5.prompt}</div>
+            <div class="flex gap-2">
+              <button onclick="toggleAcc('sim-h5')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">💡 คำใบ้</button>
+              <button onclick="toggleAcc('sim-s5')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">✅ เฉลย</button>
+            </div>
+            <div id="sim-h5" class="accordion-content"><div class="accordion-inner"><div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-xs sm:text-sm">${s5.hint}</div></div></div>
+            <div id="sim-s5" class="accordion-content"><div class="accordion-inner"><div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border-l-4 border-emerald-500 text-xs sm:text-sm">${s5.sol}</div></div></div>
+          </article>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // RENDER & ACTIONS
+    // =========================================================================
+    function render() {
+      renderSidebar();
+      const box = document.getElementById('mainContainer');
+      if (state.view === 'home') box.innerHTML = renderHome();
+      else if (state.view === 'ch1') box.innerHTML = renderCh1();
+      else if (state.view === 'ch2') box.innerHTML = renderCh2();
+      else if (state.view === 'ch3') box.innerHTML = renderCh3();
+      else if (state.view === 'quiz1') box.innerHTML = renderQuiz1();
+      else if (state.view === 'similar') box.innerHTML = renderSimilar();
+      setTimeout(() => renderMath(box), 15);
+    }
+
+    function navigate(v) {
+      state.view = v;
+      closeMobileSidebar();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleDone(k) {
+      state.done[k] = !state.done[k];
+      persist();
+      render();
+    }
+
+    function toggleAcc(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function ansQ2(id, val) {
+      state.q2Ans[id] = val;
+      persist();
+      render();
+    }
+
+    function ansSimQ2(key, val) {
+      state.simQ2Ans[key] = val;
+      render();
+    }
+
+    function rollOne(qKey) {
+      const arr = qKey === 'q2' ? simBank.q2Sets : simBank[qKey];
+      state.simIdx[qKey] = (state.simIdx[qKey] + 1) % arr.length;
+      render();
+    }
+
+    function rollAllSimilar() {
+      ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(k => {
+        const arr = k === 'q2' ? simBank.q2Sets : simBank[k];
+        state.simIdx[k] = Math.floor(Math.random() * arr.length);
+      });
+      render();
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60).toString().padStart(2, '0');
+      const s = (sec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function toggleExamMode() {
+      state.examMode = !state.examMode;
+      if (state.examMode) {
+        state.timeLeft = 60 * 60;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          if (state.timeLeft > 0) {
+            state.timeLeft--;
+            const el = document.getElementById('timerDisplay');
+            if (el) el.textContent = formatTime(state.timeLeft);
+          } else {
+            clearInterval(timerInterval);
+          }
+        }, 1000);
+      } else {
+        clearInterval(timerInterval);
+      }
+      render();
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('longtiw_complete_theme', isDark ? 'dark' : 'light');
+      const label = document.getElementById('themeLabel');
+      if (label) label.textContent = isDark ? 'โหมดมืด' : 'โหมดสว่าง';
+    }
+
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    function openMobileSidebar() { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); }
+    function closeMobileSidebar() { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); }
+
+    window.addEventListener('scroll', () => {
+      const st = window.scrollY;
+      const dh = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('readingProgressBar').style.width = (dh > 0 ? Math.min(100, Math.round((st / dh) * 100)) : 0) + '%';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (localStorage.getItem('longtiw_complete_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+        const label = document.getElementById('themeLabel');
+        if (label) label.textContent = 'โหมดมืด';
+      }
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      backdrop.addEventListener('click', closeMobileSidebar);
+      render();
+    });
+  </script>
+</body>
+</html>
